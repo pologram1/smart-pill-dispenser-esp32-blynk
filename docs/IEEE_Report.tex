@@ -1,0 +1,1010 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{graphicx,booktabs,array,amsmath,xcolor,listings}
+\usepackage{capt-of}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{./}{images/}}
+\definecolor{codeblue}{RGB}{20,63,123}
+\lstdefinestyle{fw}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\color{codeblue},breaklines=true,breakatwhitespace=false,columns=fullflexible,numbers=left,numberstyle=\tiny,numbersep=3pt,frame=single,tabsize=2,showstringspaces=false}
+% Figures may be uploaded in the project root or in an images/ folder.
+% When a photograph is not available, print a conspicuous placeholder.
+\newcommand{\photo}[4]{%
+\begin{figure}[!t]\centering
+\IfFileExists{#1}{%
+  \includegraphics[width=\columnwidth,height=#4,keepaspectratio]{#1}%
+}{\IfFileExists{images/#1}{%
+  \includegraphics[width=\columnwidth,height=#4,keepaspectratio]{images/#1}%
+}{\fbox{\parbox[c][#4][c]{.91\columnwidth}{\centering\footnotesize
+Image pending: \texttt{\detokenize{#1}}}}}}%
+\caption{#2}\label{fig:#3}\end{figure}}
+\title{Three-Compartment Smart Pill Dispenser Using ESP32 and Blynk}
+\author{\IEEEauthorblockN{Miguel A. De Jesus-Rosa}\IEEEauthorblockA{Electrical Engineering Department\\Universidad Ana G. M\'endez, Gurabo Campus\\\texttt{mde472@email.uagm.edu}}\and\IEEEauthorblockN{Jordi A. Farre Sabillon}\IEEEauthorblockA{Electrical Engineering Department\\Universidad Ana G. M\'endez, Gurabo Campus\\\texttt{jfarre3@email.uagm.edu}}}
+\begin{document}
+\maketitle
+\begin{abstract}
+This project develops a three-compartment smart pill-dispenser architecture that allows the user to program a day, dosing shift, exact time, and a separate requested quantity for each pill type through the Blynk IoT mobile interface. An ESP32-WROOM-DA controls three servo-actuated gates, a 16$\times$2 I\textsuperscript{2}C LCD, indicators, and an audible alarm. The firmware provides 21 weekly routine slots, network time synchronization, nonvolatile schedule storage, sequential gate actuation, physical collection acknowledgment, and a Blynk notification event. Supporting work includes an Arduino Uno circuit simulation and a three-dimensional housing model. The mobile interface and design artifacts are documented, and new photographs document an assembled, powered prototype and an actual received Blynk push notification. Quantitative release accuracy remains unverified. This educational prototype is not intended for clinical medication administration.
+\end{abstract}
+\begin{IEEEkeywords}ESP32, Blynk IoT, pill dispenser, embedded systems, servo motor, NTP, Tinkercad.\end{IEEEkeywords}
+\section{Introduction}
+Medication schedules can require different medications at different times. Conventional pill organizers depend on manual sorting and reminders. The goal of this microprocessors project is to develop a remotely configurable dispenser in which three physically separated reservoirs are associated with distinct pill types. Compartment 1 holds type A, compartment 2 type B, and compartment 3 type C. At a saved time, the ESP32 issues a configurable number of dispensing cycles to each compartment and directs the released items toward a common tray. The system also provides local feedback and a mobile reminder. Development spans an Arduino Uno electronic simulation, a Tinkercad three-dimensional design, and ESP32/Blynk firmware.
+\section{Design Requirements and Components}
+\subsection{Functional requirements}
+Using Blynk, the user selects a weekday, Morning/Afternoon/Night shift, scheduled hour and minute, and independent quantities $q_1,q_2,q_3$ (each 0--3). A saved routine requests $q_i$ gate cycles from compartment $i$ at that time. A zero skips the compartment. Each gate is operated sequentially; the LCD and LEDs indicate status, and a buzzer sounds when the collection is ready. Physical acknowledgment records collection interaction. A gate cycle is \emph{not} proof that exactly one pill fell; release accuracy must be measured.
+\subsection{Physical architecture}
+The physical controller uses an ESP32-WROOM-DA \cite{esp} with three servos, a 16$\times$2 I\textsuperscript{2}C LCD, red/yellow/green LEDs, a buzzer, and one physical acknowledgment button. The Arduino Uno simulation separately has ACK, TEST, and DISPLAY MENU buttons. For the ESP32, Wi-Fi connectivity enables Blynk configuration and status. The latest firmware uses Network Time Protocol (NTP), not a separate DS3231 module. Servo power must come from a correctly rated regulated supply sharing ground with the ESP32. I\textsuperscript{2}C pull-ups must remain compatible with 3.3-V GPIO logic.
+% Table I and Figure 1 stay together in the output; screenshots appear directly below the table.
+\begin{figure}[!t]\centering\captionof{table}{Physical ESP32 Wiring Defined by Firmware}\label{tab:gpio}\footnotesize\begin{tabular}{@{}ll@{}}\toprule Peripheral & ESP32 GPIO \\\midrule Servos 1, 2, 3 & 25, 26, 27 \\ Status LEDs (red, yellow, green) & 16, 17, 18 \\ PWM buzzer & 13 \\ Collection ACK button & 32 (input pull-up) \\ LCD I\textsuperscript{2}C SDA / SCL & 21 / 22 \\\bottomrule\end{tabular}
+\par\vspace{6pt}
+\noindent\textbf{Preliminary Tinkercad Simulation.}\par\vspace{2pt}
+{\footnotesize\raggedright
+Before building the ESP32 version, an Arduino Uno model was created in
+Tinkercad \cite{tinkercad} to visualize the wiring and planned behavior of the LCD,
+servos, LEDs, buzzer, and buttons. This preliminary simulation helped
+shape the physical design; the final system uses an ESP32 and Blynk
+for scheduled dispensing and mobile alerts.\par}
+\vspace{5pt}
+% Figure 1 follows this explanation directly below Table I.
+% Use existing Overleaf filenames; no duplicated figures or invented images.
+
+\centering
+\IfFileExists{tinkercad_circuit.png}{%
+  \includegraphics[width=.96\columnwidth,height=1.28in,keepaspectratio]{tinkercad_circuit.png}%
+}{\IfFileExists{images/tinkercad_circuit.png}{%
+  \includegraphics[width=.96\columnwidth,height=1.28in,keepaspectratio]{images/tinkercad_circuit.png}%
+}{\fbox{\parbox[c][.93in][c]{.91\columnwidth}{\centering\scriptsize tinkercad\_circuit.png}}}}
+\par\vspace{2pt}{\scriptsize (a) Circuit after fist dose}\par\vspace{3pt}
+\begin{minipage}[t]{.48\columnwidth}\centering
+\IfFileExists{tinkercad_lcd.png}{%
+  \includegraphics[width=\linewidth,height=.83in,keepaspectratio]{tinkercad_lcd.png}%
+}{\IfFileExists{images/tinkercad_lcd.png}{%
+  \includegraphics[width=\linewidth,height=.83in,keepaspectratio]{images/tinkercad_lcd.png}%
+}{\fbox{\parbox[c][.62in][c]{.91\linewidth}{\centering\tiny tinkercad\_lcd.png}}}}
+\par\vspace{1pt}{\scriptsize (b) LCD acknowledgment prompt}
+\end{minipage}\hfill
+\begin{minipage}[t]{.48\columnwidth}\centering
+\IfFileExists{tinkercad_results.png}{%
+  \includegraphics[width=\linewidth,height=.83in,keepaspectratio]{tinkercad_results.png}%
+}{\IfFileExists{images/tinkercad_results.png}{%
+  \includegraphics[width=\linewidth,height=.83in,keepaspectratio]{images/tinkercad_results.png}%
+}{\fbox{\parbox[c][.62in][c]{.91\linewidth}{\centering\tiny tinkercad\_results.png}}}}
+\par\vspace{1pt}{\scriptsize (c) Simulation Before first dose}
+\end{minipage}
+\captionof{figure}{Preliminary Tinkercad simulation: (a) Arduino Uno circuit, (b) LCD prompt, and (c) simulation result.}
+\label{fig:sim}
+\end{figure}
+\section{Circuit and Mechanical Design}
+The electronic circuit assigns one servo signal to each gate; LCD status is communicated over I\textsuperscript{2}C, while LEDs and the buzzer are digital outputs. Table~\ref{tab:gpio} gives the firmware pinout. The complete circuit diagram and operating flowchart appear in the annex after the four-page technical report. Figure~\ref{fig:sim} illustrates the preliminary Arduino simulation \cite{arduino}, which uses 30-, 60-, and 90-second demonstration events rather than real weekly scheduling.
+
+\photo{cad_front.png}{Front view of the proposed three-reservoir body and shared collection tray (CAD rendering, not a physical photograph).}{cadfront}{1.32in}
+\photo{cad_top.png}{Top-view CAD layout showing separate reservoirs and the collection area.}{cadtop}{1.22in}
+Each reservoir is associated with a servo-driven opening. The firmware sets a $90^\circ$ open position for 1500~ms, followed by a $0^\circ$ closed position and a 700~ms pause. The CAD model was subsequently fabricated as a 3D-printed housing. Photographs document the enclosure and powered display, but physical item-count accuracy remains to be measured.
+\section{Blynk Configuration and Operating Method}
+\subsection{Mobile scheduling}
+The Blynk mobile template \cite{blynk} is named \texttt{Pastillero} (template ID \texttt{TMPL2vssFoUW8}). The interface selects the day (V5), shift (V6), time (V7), and quantities for compartments 1--3 (V8--V10); V11 saves the routine and V12 requests a guarded repeat. Additional datastreams include V0 (buzzer test), V1 (device state), and V3 (editor feedback); the complete pin mapping is documented in the annex. Seven days times three shifts provide 21 schedule slots, stored using ESP32 \texttt{Preferences}. A saved Thursday Afternoon example in Fig.~\ref{fig:blynk} is 21:39 with quantities $(3,3,3)$; this documents the mobile configuration, not a verified drop count.
+\photo{blynk_interface.png}{Developed Blynk configuration screen with weekday, shift, time, independent quantities, Save, and Repeat controls.}{blynk}{2.04in}
+\subsection{Timed dispensing and user confirmation}
+The ESP32 synchronizes local time with NTP servers using Puerto Rico's UTC$-4$ zone, checks scheduled routines, and saves execution records in nonvolatile memory. At a matching minute, a state machine runs only the requested servo cycles for each compartment. Its operating states include waiting, dispensing, ready for collection, interrupted, repeat eligible, and memory error. When ready, the buzzer and green LED activate. The physical button acknowledges collection; after an interrupted sequence, tray clearing must be acknowledged before Blynk can request a repeat. The firmware calls \texttt{Blynk.logEvent("recordatorio\_pastilla", ...)} when a batch is ready and cloud-connected; a newly supplied phone screenshot confirms receipt of a Blynk reminder, although notification latency has not been measured.
+\section{Evaluation and Results}
+The supplied photographs document a fabricated, assembled dispenser with a powered 16$\times$2 LCD displaying ``Pastillero / En espera,'' an illuminated indicator, and a connected external circuit (Fig.~\ref{fig:physical}). A separate phone screenshot documents receipt of a Blynk reminder stating that a Friday Afternoon batch is ready for collection (Fig.~\ref{fig:push}). This verifies an observed notification on the phone, but not measured release accuracy or that the number of collected test items matched the requested quantities. Timing error in future tests is $e_t=t_{\mathrm{observed}}-t_{\mathrm{scheduled}}$.
+\photo{physical_prototype.png}{3D-printed dispenser enclosure before installation of the electronics.}{housing}{1.35in}
+\photo{physical_prototype2.png}{Assembled 3D-printed dispenser with illuminated LCD, indicator LED, three reservoirs, and connected electronics.}{physical}{1.35in}
+\photo{blynk_notification.png}{Received Blynk phone notification: Friday afternoon batch ready for collection.}{push}{0.76in}
+\section{Controller Software and Validation Method}
+\subsection{Data communication and stored schedules}
+The Blynk application sends selector values through virtual datastreams to the ESP32 over Wi-Fi. The weekday selection is mapped to one of seven indices, while the shift selector distinguishes Morning, Afternoon, and Night. For each selected routine, the time and three quantities are validated before an entry is saved. The firmware represents stored schedule entries as time and quantity values and also records executed dates to reduce the likelihood of replaying an already processed routine after restart. The current firmware holds 21 weekly slots; the device's actual clock comes from NTP and may need resynchronization following a loss of power. These details correspond to the source listing in the annex.
+\subsection{Illustrative programmed routine}
+If pill type A is loaded into reservoir 1, B into reservoir 2, and C into reservoir 3, the user may program Thursday at 21:39 with a request of $(q_A,q_B,q_C)=(2,1,3)$. When that minute arrives, the controller attempts two release cycles from the first reservoir, one from the second and three from the third. The result is intended to reach the same retrieval tray, after which the physical acknowledgment mechanism clears the pending state. This is a logical example based on the software configuration; the resulting physical item count cannot be asserted until the gates are assembled and repeatedly tested. A separate routine at another time might request $(0,1,0)$ and therefore skip the other two reservoirs.
+\subsection{Operational state machine}
+The ESP32 implements an explicit state machine to prevent unrelated commands from being accepted at all times. The principal states are \texttt{ESPERA} (waiting), \texttt{SIRVIENDO} (dispensing), \texttt{LISTO} (ready for collection), \texttt{INTERRUMPIDO} (interrupted), \texttt{PUEDE\_REPETIR} (repeat permitted), and \texttt{ERROR\_MEMORIA} (memory error). Inside a dispensing event, the firmware tracks the current compartment, number of remaining commanded cycles, opening interval, and closing interval. Saving the execution record before dispensing provides some resilience against repeated scheduling after unexpected resets, but cannot establish how many pills were actually released. Once dispensing is complete, the ready state activates notification outputs and requests a Blynk Event when online. Physical confirmation is required to resolve an interrupted sequence before a repeat is authorized.
+\section{Prototype Verification Procedure}
+\subsection{Electrical and functional checks}
+Testing should start with an unpowered inspection of grounds, LED resistors, ESP32 GPIO connections, LCD I\textsuperscript{2}C pull-up voltage, and external servo supply. Power on with gates unloaded and validate the display and the three LED indicators. Command each servo separately and confirm movement to the designated open and closed positions. The ESP32 firmware's Blynk connectivity should be evaluated independently of its local alarm behavior. A successful Wi-Fi association does not alone confirm successful cloud connection. Source review and screenshots document development but do not replace witnessed laboratory results.
+\subsection{Timed release and quantity checks}
+At least three repeated inert-object trials per compartment should be recorded at a known programmed time. Each trial must identify the compartment, number of requested cycles, measured gate position, observed count in the collection tray, and any obstruction. The operating system should also be reset while idle and during a simulated pending routine to verify that its nonvolatile record is interpreted safely. The prototype should never automatically repeat a potentially completed release after an uncertain interruption. A successful release trial requires a physically observed count matching the requested value, correct compartment identification, and no additional unintended drop. Failures should be reported rather than reclassified as successful notifications or acknowledgments.
+\section{Engineering Considerations}
+\subsection{Power and signal integrity}
+Servomotor control signals originate at ESP32 GPIO pins, but the gate motors should not draw their power from the microcontroller's logic outputs. A regulated power source sized for the simultaneous startup and stall demands must be selected when choosing the final motors, and all grounds should be referenced together. The I\textsuperscript{2}C display backpack should also be checked for its pull-up voltage: a 5-V pull-up directly attached to ESP32 inputs may exceed the microcontroller's GPIO rating. The PCB or breadboard implementation should include secure strain relief, an accessible power disconnect, and protection against exposed conductors. These are design checks, not completed tests.
+\subsection{Schedule reliability}
+The scheduler stores routines as a weekday, one of three time-of-day categories, an hour/minute and three requested cycle counts. NTP provides a practical software clock once a network time source has been reached. At startup the firmware waits for a valid clock before beginning timed dispensing; however, the source does not prove long-term clock accuracy without network access. If the board loses power, restoring the saved routine is necessary but not sufficient: the software must also decide whether a scheduled event is overdue, already finished, or uncertain. The current execution record addresses part of this issue, and interrupted cycles require explicit attention. A future battery-backed RTC could reduce dependence on network time immediately after a restart.
+\subsection{Mechanical and user safety}
+The proposed mechanical design employs one cylindrical reservoir per medication type to keep the types separate before they reach the shared tray. This segregation simplifies scheduling but does not prevent mixing in the collection area or identify the actual tablet released. Pill size, shape, friction, humidity, gate orientation and reservoir loading may cause a commanded cycle to release none, one, or multiple items. The user must therefore not interpret the Blynk quantity selector as a verified count until a physical sensor or validated counting method is introduced. Safe engineering tests should use inert pieces matched to representative dimensions, not prescription medication. The device must never be presented as a medical-grade dispenser solely on the basis of CAD, firmware, or virtual simulation.
+\subsection{Notification and interface verification}
+A saved-routine message does not establish that the requested physical release occurred. The phone screenshot verifies notification receipt, but not how soon it arrived after the event. A complete test should separately record the configured time, observed servo operation, count of inert items collected, and the received notification. Network failures must be reported as failures rather than assumed successful deliveries.
+
+
+\section{Conclusion}
+
+The development of this Smart Pill Dispenser allowed us to apply what we learned in our Microprocessors course to a practical problem. We began by creating an Arduino Uno simulation in Tinkercad to understand how the servomotors, LCD, LEDs, buzzer, and buttons would work together. Afterward, we designed and 3D-printed the dispenser's structure, including three separate compartments for different types of pills and a common collection tray. We then integrated an ESP32 with Blynk IoT, allowing the user to configure medication schedules and the requested quantity from each compartment through a mobile application.
+
+One of the main challenges was moving from a virtual simulation to a physical device. Connecting the components, integrating the LCD, and establishing reliable communication with Blynk required troubleshooting and adjustments. Despite these difficulties, we were able to demonstrate the assembled prototype displaying its status and successfully receive a medication reminder on a phone.
+
+Overall, this project gave us valuable experience in hardware assembly, embedded programming, and IoT integration. Although further testing is needed to verify dispensing accuracy and mechanical reliability, the prototype demonstrates the potential of combining these technologies to make medication management more convenient.
+  
+\begin{thebibliography}{00}
+\bibitem{esp} Espressif Systems, ``ESP32 Series Datasheet.'' [Online]. Available: \url{https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf}.
+\bibitem{blynk} Blynk, ``Blynk IoT Documentation.'' [Online]. Available: \url{https://docs.blynk.io/}.
+\bibitem{arduino} Arduino, ``Arduino Language Reference.'' [Online]. Available: \url{https://docs.arduino.cc/language-reference/}.
+\bibitem{tinkercad} Autodesk, ``Tinkercad Circuits.'' [Online]. Available: \url{https://www.tinkercad.com/circuits}.
+\end{thebibliography}
+
+% ===========================
+% ANNEX STARTS AFTER PAGE 4
+% ===========================
+\clearpage
+\appendices
+\section{Circuit Interconnection Diagram}
+The diagram summarizes logical connections specified in the physical ESP32 firmware. Signal pins are shown; the servo supply must be provided separately and its ground joined with the ESP32 ground. It is a connection diagram, not proof of final assembly.
+\begin{figure}[!ht]\centering\resizebox{\columnwidth}{!}{\begin{tikzpicture}[font=\scriptsize,>=Stealth, node distance=5mm, box/.style={draw,rounded corners,align=center,minimum height=8mm,text width=29mm}]
+\node[box] (cpu) {ESP32-WROOM-DA};
+\node[box,above left=12mm and 13mm of cpu] (lcd) {16x2 I2C LCD\\SDA 21 / SCL 22};
+\node[box,left=13mm of cpu] (buttons) {ACK pushbutton\\GPIO 32 to GND};
+\node[box,below left=12mm and 13mm of cpu] (led) {Red / Yellow / Green LEDs\\16 / 17 / 18 via resistors};
+\node[box,above right=12mm and 13mm of cpu] (servo) {3 servo signals\\GPIO 25, 26, 27};
+\node[box,right=13mm of cpu] (buzz) {Buzzer / driver\\GPIO 13};
+\node[box,below right=12mm and 13mm of cpu] (wifi) {Wi-Fi / NTP\\Blynk Cloud};
+\draw[->] (cpu)--(lcd);\draw[->] (buttons)--(cpu);\draw[->] (cpu)--(led);\draw[->] (cpu)--(servo);\draw[->] (cpu)--(buzz);\draw[<->] (cpu)--(wifi);
+\end{tikzpicture}}\caption{Logical wiring of the proposed ESP32 hardware.}\label{fig:circuitannex}\end{figure}
+\section{Documented Control Flowchart}
+Figure~\ref{fig:flowannex} shows the normal steps in everyday language. The complete firmware listing documents the additional recovery and memory-error behavior.
+\begin{figure}[!ht]
+\centering
+\resizebox{.94\columnwidth}{!}{%
+\begin{tikzpicture}[
+  font=\footnotesize,
+  node distance=5mm,
+  stage/.style={draw,rounded corners=2pt,align=center,text width=49mm,
+               minimum height=9mm,inner sep=2mm},
+  choice/.style={draw,diamond,aspect=2.8,align=center,text width=33mm,
+                 inner sep=.8mm,minimum height=12mm},
+  arrow/.style={-{Stealth[length=1.7mm]},line width=.45pt}
+]
+\node[stage] (start) {Turn on the dispenser and check its parts};
+\node[stage,below=of start] (time) {Connect to Wi-Fi and get the correct time};
+\node[choice,below=6mm of time] (due) {Is a saved dose due now?};
+\node[stage,below=7mm of due] (record) {Save that this dose is starting};
+\node[stage,below=of record] (release) {Open each selected compartment the requested number of times};
+\node[stage,below=of release] (alert) {Show ``Ready'', send a Blynk alert};
+\node[choice,below=7mm of alert] (ack) {Has the user pressed the collection button?};
+\node[stage,below=7mm of ack] (done) {Record confirmation and return to waiting};
+\draw[arrow] (start)--(time);
+\draw[arrow] (time)--(due);
+\draw[arrow] (due)--node[right,font=\scriptsize]{Yes}(record);
+\draw[arrow] (record)--(release);
+\draw[arrow] (release)--(alert);
+\draw[arrow] (alert)--(ack);
+\draw[arrow] (ack)--node[right,font=\scriptsize]{Yes}(done);
+\draw[arrow] (due.east)--++(15mm,0) node[pos=.43,above,font=\scriptsize]{Not yet} |- (time.east);
+\draw[arrow] (ack.west)--++(-14mm,0) node[pos=.55,above,font=\scriptsize]{No} |- (alert.west);
+\end{tikzpicture}%
+}
+\caption{How the dispenser works during a scheduled dose. The system keeps checking the time and waits for physical collection confirmation.}
+\label{fig:flowannex}
+\end{figure}
+
+\section{Detailed Technical Configuration}
+\subsection{Blynk Data Mapping}
+The \texttt{Pastillero} template (\texttt{TMPL2vssFoUW8}) uses the currently implemented virtual pins shown below; an older sketch's V2 acknowledgment and V4 countdown were not present in the final supplied firmware.
+\begin{table}[!ht]\centering\caption{Complete Virtual-Pin Register}\label{tab:annexblynk}\footnotesize
+\begin{tabular}{@{}lp{.72\columnwidth}@{}}\toprule Virtual pin & Purpose \\\midrule
+V0 & Buzzer test command (only while waiting)\\
+V1 & ESP32 operating status text\\
+V3 & Save, selection, and error feedback\\
+V5 & Weekday selector (0--6)\\
+V6 & Shift selector (Morning, Afternoon, Night)\\
+V7 & Selected schedule time (seconds since midnight)\\
+V8 & Compartment 1 release cycles (0--3)\\
+V9 & Compartment 2 release cycles (0--3)\\
+V10 & Compartment 3 release cycles (0--3)\\
+V11 & Save schedule command\\
+V12 & Repeat eligible interrupted cycle\\
+\bottomrule\end{tabular}
+\end{table}
+\subsection{Electrical and timing parameters}
+\begin{table}[!ht]\centering\caption{Firmware Parameters and Hardware Connections}\label{tab:annexparams}\footnotesize
+\begin{tabular}{@{}p{.51\columnwidth}p{.41\columnwidth}@{}}\toprule Parameter & Value\\\midrule
+Controller & ESP32-WROOM-DA development board\\
+Display & 16$\times$2 LCD, I\textsuperscript{2}C\\
+LCD SDA / SCL & GPIO 21 / GPIO 22\\
+Servo signals & GPIO 25, 26, 27\\
+LEDs (red/yellow/green) & GPIO 16, 17, 18\\
+Buzzer / physical ACK & GPIO 13 / GPIO 32\\
+Servo angles & $0^\circ$ closed, $90^\circ$ open\\
+Servo open interval & 1500 ms per requested cycle\\
+Inter-cycle close pause & 700 ms\\
+Schedule check period & 500 ms\\
+Wi-Fi reconnect interval & 3000 ms (configured)\\
+Stored routine slots & 7 days $\times$ 3 shifts $=21$\\
+Time base & NTP, AST (Puerto Rico, UTC$-4$)\\
+Notification event & \texttt{recordatorio\_pastilla}\\
+\bottomrule\end{tabular}\end{table}
+
+\section{Supplemental Verification Record}
+\subsection{What the supplied images establish}
+The installed LCD photograph shows the display illuminated and showing the waiting message. The notification screenshot shows that Blynk delivered a \emph{Friday Afternoon} message stating that a batch was ready to collect. The Blynk dashboard screenshot demonstrates an editable Thursday Afternoon setting (21:39 and quantities 3,3,3). These are separate observations and should not be interpreted as a single measured end-to-end dispensing experiment.
+
+
+\section{Full ESP32/Blynk Firmware}
+The listing below preserves the supplied firmware logic, including the 21 weekly routines, Blynk datastreams, persistent records, NTP scheduling, three servo gates and the \texttt{recordatorio\_pastilla} event. The authentication token and Wi-Fi credentials have been redacted. The listing documents source code, not physical testing results.
+\lstset{style=fw}
+\begin{lstlisting}[caption={ESP32/Blynk program listing (credentials removed).},label={lst:firmware}]
+#define BLYNK_TEMPLATE_ID "TMPL2vssFoUW8"
+#define BLYNK_TEMPLATE_NAME "Pastillero"
+#define BLYNK_AUTH_TOKEN "YOUR_BLYNK_AUTH_TOKEN"
+#define BLYNK_PRINT Serial
+
+#include <Arduino.h>
+#include <WiFi.h>
+#include <BlynkSimpleEsp32.h>
+#include <Preferences.h>
+#include <ESP32Servo.h>
+#include <Wire.h>
+#include <hd44780.h>
+#include <hd44780ioClass/hd44780_I2Cexp.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+const char WIFI_SSID[] = "YOUR_WIFI_SSID";
+const char WIFI_PASSWORD[] = "YOUR_WIFI_PASSWORD";
+
+constexpr int PIN_ROJO = 16;
+constexpr int PIN_AMARILLO = 17;
+constexpr int PIN_VERDE = 18;
+constexpr int PIN_BOTON = 32;
+constexpr int PIN_BUZZER = 13;
+constexpr int CANAL_BUZZER = 15;
+
+constexpr int PIN_SERVO[] = {25, 26, 27};
+constexpr int ANGULO_CERRADO[] = {0, 0, 0};
+constexpr int ANGULO_ABIERTO[] = {90, 90, 90};
+
+constexpr unsigned long ABIERTO_MS = 1500;
+constexpr unsigned long PAUSA_CIERRE_MS = 700;
+constexpr unsigned long RECONEXION_MS = 3000;
+constexpr unsigned long REVISION_MS = 500;
+
+constexpr int RUTINAS_ANTERIORES = 14;
+constexpr int TOTAL_RUTINAS = 21;
+
+const char* const DIAS[] = {
+  "Lunes", "Martes", "Miercoles", "Jueves",
+  "Viernes", "Sabado", "Domingo"
+};
+
+// Valores internos: conserva las claves de Manana y Noche.
+constexpr int MANANA = 0;
+constexpr int NOCHE = 1;
+constexpr int TARDE = 2;
+
+struct Rutina {
+  int hora;
+  int minuto;
+  int cantidad[3];
+};
+
+enum Estado : uint8_t {
+  ESPERA, SIRVIENDO, LISTO, INTERRUMPIDO, PUEDE_REPETIR, ERROR_MEMORIA
+};
+
+enum FaseServo : uint8_t {
+  BUSCAR_COMPARTIMENTO, SERVO_ABIERTO, ESPERAR_CIERRE
+};
+
+struct RegistroAnterior {
+  uint32_t version;
+  uint32_t ultimaFecha[RUTINAS_ANTERIORES];
+  uint32_t fechaActiva;
+  uint8_t indiceActivo;
+  uint8_t cantidad[3];
+  uint8_t pendiente;
+};
+
+struct Registro {
+  uint32_t version;
+  uint32_t ultimaFecha[TOTAL_RUTINAS];
+  uint32_t fechaActiva;
+  uint8_t indiceActivo;
+  uint8_t cantidad[3];
+  uint8_t pendiente;  // 0 = ninguna, 1 = preparando, 2 = lista.
+};
+
+bool leerRutina(int indice, Rutina& rutina);
+bool guardarRegistro(const Registro& nuevo);
+void cambiarEstado(Estado nuevo);
+void comenzarSecuencia();
+void confirmarConBoton();
+
+constexpr uint32_t VERSION_ANTERIOR = 0x50415331;
+constexpr uint32_t VERSION_REGISTRO = 0x50415332;
+const char* const CLAVE_REGISTRO = "ejecucion";
+
+Preferences memoria;
+Servo servos[3];
+hd44780_I2Cexp lcd;
+
+Registro registro = {};
+Estado estado = ESPERA;
+FaseServo fase = BUSCAR_COMPARTIMENTO;
+
+bool memoriaLista = false;
+bool relojListo = false;
+bool lcdListo = false;
+bool buzzerListo = false;
+bool buzzerEncendido = false;
+bool servosListos = true;
+bool avisoPendiente = false;
+bool pruebaBuzzer = false;
+
+unsigned long inicioPruebaBuzzer = 0;
+unsigned long inicioAlarma = 0;
+unsigned long ultimoIntento = 0;
+unsigned long ultimaRevision = 0;
+unsigned long inicioFase = 0;
+
+int compartimento = 0;
+int restantes[3] = {};
+
+bool botonCrudo = HIGH;
+bool botonEstable = HIGH;
+bool botonArmado = false;
+unsigned long cambioBoton = 0;
+
+int dia = -1;
+int turno = -1;
+long horaSegundos = -1;
+int cantidades[3] = {};
+bool editorListo = false;
+
+const char* nombreTurno(int valor) {
+  switch (valor) {
+    case MANANA: return "Manana";
+    case TARDE:  return "Tarde";
+    case NOCHE:  return "Noche";
+    default:    return "Desconocido";
+  }
+}
+
+int indiceRutina(int diaRutina, int turnoRutina) {
+  // Manana y Noche quedan en t0 a t13. Tarde usa t14 a t20.
+  return turnoRutina == TARDE
+    ? RUTINAS_ANTERIORES + diaRutina
+    : diaRutina * 2 + turnoRutina;
+}
+
+int diaDeIndice(int indice) {
+  return indice >= RUTINAS_ANTERIORES
+    ? indice - RUTINAS_ANTERIORES : indice / 2;
+}
+
+int turnoDeIndice(int indice) {
+  return indice >= RUTINAS_ANTERIORES ? TARDE : indice % 2;
+}
+
+bool leerRelojLocal(struct tm& local) {
+  time_t ahora = time(nullptr);
+  return localtime_r(&ahora, &local) != nullptr &&
+         local.tm_year + 1900 >= 2025;
+}
+
+int diaDelReloj(const struct tm& local) {
+  return (local.tm_wday + 6) % 7;
+}
+
+uint32_t fechaDelReloj(const struct tm& local) {
+  return (local.tm_year + 1900) * 10000UL +
+         (local.tm_mon + 1) * 100UL + local.tm_mday;
+}
+
+void escribirLCD(const char* primera, const char* segunda) {
+  if (!lcdListo) return;
+
+  char linea[17];
+  snprintf(linea, sizeof(linea), "%-16.16s", primera);
+  lcd.setCursor(0, 0);
+  lcd.print(linea);
+
+  snprintf(linea, sizeof(linea), "%-16.16s", segunda);
+  lcd.setCursor(0, 1);
+  lcd.print(linea);
+}
+
+const char* textoEstado() {
+  switch (estado) {
+    case ESPERA: return relojListo ? "En espera" : "Sincronizando hora";
+    case SIRVIENDO: return "Preparando";
+    case LISTO: return "Listo para retirar";
+    case INTERRUMPIDO: return "Interrumpido: vacia la bandeja";
+    case PUEDE_REPETIR: return "Bandeja confirmada: pulsa Repetir turno";
+    case ERROR_MEMORIA: return "Error de memoria: dispensacion bloqueada";
+  }
+  return "";
+}
+
+void publicarEstado() {
+  if (Blynk.connected()) Blynk.virtualWrite(V1, textoEstado());
+}
+
+void actualizarPantalla() {
+  digitalWrite(PIN_ROJO, estado == ESPERA || estado == ERROR_MEMORIA);
+  digitalWrite(PIN_AMARILLO, estado == SIRVIENDO ||
+              estado == INTERRUMPIDO || estado == PUEDE_REPETIR);
+  digitalWrite(PIN_VERDE, estado == LISTO);
+
+  switch (estado) {
+    case ESPERA:
+      escribirLCD("Pastillero", relojListo ? "En espera" : "Esperando hora");
+      break;
+    case SIRVIENDO:     escribirLCD("Preparando", "Espere..."); break;
+    case LISTO:        escribirLCD("Listo: retire", "Pulse al retirar"); break;
+    case INTERRUMPIDO: escribirLCD("Vaciar bandeja", "Pulse al terminar"); break;
+    case PUEDE_REPETIR: escribirLCD("Bandeja vacia", "Repetir en Blynk"); break;
+    case ERROR_MEMORIA: escribirLCD("Error de memoria", "Servido bloqueado"); break;
+  }
+}
+
+void cambiarEstado(Estado nuevo) {
+  estado = nuevo;
+  if (nuevo == LISTO) inicioAlarma = millis();
+  actualizarPantalla();
+  publicarEstado();
+  Serial.println(textoEstado());
+}
+
+bool guardarRegistro(const Registro& nuevo) {
+  if (!memoriaLista ||
+      memoria.putBytes(CLAVE_REGISTRO, &nuevo, sizeof(nuevo)) != sizeof(nuevo)) {
+    return false;
+  }
+
+  registro = nuevo;
+  return true;
+}
+
+bool cargarRegistro() {
+  if (!memoriaLista) return false;
+
+  if (!memoria.isKey(CLAVE_REGISTRO)) {
+    Registro nuevo = {};
+    nuevo.version = VERSION_REGISTRO;
+    return guardarRegistro(nuevo);
+  }
+
+  const size_t longitud = memoria.getBytesLength(CLAVE_REGISTRO);
+  const bool migrar = longitud == sizeof(RegistroAnterior);
+
+  if (migrar) {
+    RegistroAnterior anterior = {};
+    if (memoria.getBytes(CLAVE_REGISTRO, &anterior, sizeof(anterior)) !=
+          sizeof(anterior) ||
+        anterior.version != VERSION_ANTERIOR ||
+        (anterior.pendiente != 0 &&
+         anterior.indiceActivo >= RUTINAS_ANTERIORES)) {
+      return false;
+    }
+
+    registro = {};
+    registro.version = VERSION_REGISTRO;
+    registro.fechaActiva = anterior.fechaActiva;
+    registro.indiceActivo = anterior.indiceActivo;
+    registro.pendiente = anterior.pendiente;
+
+    for (int i = 0; i < RUTINAS_ANTERIORES; ++i) {
+      registro.ultimaFecha[i] = anterior.ultimaFecha[i];
+    }
+    for (int i = 0; i < 3; ++i) {
+      registro.cantidad[i] = anterior.cantidad[i];
+    }
+  } else if (longitud != sizeof(registro) ||
+             memoria.getBytes(CLAVE_REGISTRO, &registro, sizeof(registro)) !=
+               sizeof(registro)) {
+    return false;
+  }
+
+  if (registro.version != VERSION_REGISTRO || registro.pendiente > 2) {
+    return false;
+  }
+
+  if (registro.pendiente != 0) {
+    if (registro.indiceActivo >= TOTAL_RUTINAS ||
+        registro.fechaActiva < 20250101UL ||
+        registro.ultimaFecha[registro.indiceActivo] != registro.fechaActiva) {
+      return false;
+    }
+
+    int total = 0;
+    for (int i = 0; i < 3; ++i) {
+      if (registro.cantidad[i] > 3) return false;
+      total += registro.cantidad[i];
+    }
+    if (total == 0) return false;
+  }
+
+  if (migrar) {
+    if (!guardarRegistro(registro)) return false;
+    Serial.println("Historial anterior conservado. Turno Tarde habilitado.");
+  }
+
+  return true;
+}
+
+bool leerRutina(int indice, Rutina& rutina) {
+  if (!memoriaLista || indice < 0 || indice >= TOTAL_RUTINAS) return false;
+
+  char clave[8];
+  snprintf(clave, sizeof(clave), "t%d", indice);
+  if (!memoria.isKey(clave)) return false;
+
+  String guardada = memoria.getString(clave, "");
+  int leidos = 0;
+
+  if (sscanf(guardada.c_str(), "%2d:%2d | %d,%d,%d%n",
+             &rutina.hora, &rutina.minuto,
+             &rutina.cantidad[0], &rutina.cantidad[1], &rutina.cantidad[2],
+             &leidos) != 5 ||
+      leidos != static_cast<int>(guardada.length()) ||
+      rutina.hora < 0 || rutina.hora > 23 ||
+      rutina.minuto < 0 || rutina.minuto > 59) {
+    return false;
+  }
+
+  for (int i = 0; i < 3; ++i) {
+    if (rutina.cantidad[i] < 0 || rutina.cantidad[i] > 3) return false;
+  }
+  return true;
+}
+
+void informarEditor(const char* mensaje) {
+  Serial.println(mensaje);
+  if (Blynk.connected()) Blynk.virtualWrite(V3, mensaje);
+}
+
+bool seleccionValida() {
+  return dia >= 0 && dia < 7 && turno >= 0 && turno < 3;
+}
+
+void cargarSeleccion() {
+  editorListo = false;
+  if (!seleccionValida() || !memoriaLista) return;
+
+  Rutina rutina = {};
+  char mensaje[96];
+
+  if (leerRutina(indiceRutina(dia, turno), rutina)) {
+    horaSegundos = rutina.hora * 3600L + rutina.minuto * 60L;
+    for (int i = 0; i < 3; ++i) cantidades[i] = rutina.cantidad[i];
+
+    snprintf(mensaje, sizeof(mensaje), "%s %s: %02d:%02d | %d,%d,%d",
+             DIAS[dia], nombreTurno(turno), rutina.hora, rutina.minuto,
+             cantidades[0], cantidades[1], cantidades[2]);
+  } else {
+    horaSegundos = -1;
+    cantidades[0] = cantidades[1] = cantidades[2] = 0;
+
+    snprintf(mensaje, sizeof(mensaje), "%s %s: sin rutina. Elige la hora.",
+             DIAS[dia], nombreTurno(turno));
+  }
+
+  char valorHora[8];
+  snprintf(valorHora, sizeof(valorHora), "%ld",
+           horaSegundos >= 0 ? horaSegundos : 0L);
+
+  Blynk.virtualWrite(V7, valorHora);
+  Blynk.virtualWrite(V8, cantidades[0]);
+  Blynk.virtualWrite(V9, cantidades[1]);
+  Blynk.virtualWrite(V10, cantidades[2]);
+  informarEditor(mensaje);
+  editorListo = true;
+}
+
+BLYNK_WRITE(V5) {
+  int nuevo = param.asInt();
+  if (nuevo == dia && editorListo) return;
+  dia = nuevo;
+  cargarSeleccion();
+}
+
+BLYNK_WRITE(V6) {
+  const int posicion = param.asInt();
+  if (posicion < 0 || posicion > 2) return;
+
+  // Orden obligatorio del Menu Blynk: Manana, Tarde, Noche.
+  const int mapaTurnos[] = {MANANA, TARDE, NOCHE};
+  const int nuevo = mapaTurnos[posicion];
+
+  if (nuevo == turno && editorListo) return;
+  turno = nuevo;
+  cargarSeleccion();
+}
+
+BLYNK_WRITE(V7) {
+  if (!editorListo) return;
+
+  const char* texto = param.asStr();
+  if (texto == nullptr) {
+    horaSegundos = -1;
+    return;
+  }
+
+  char* fin = nullptr;
+  long valor = strtol(texto, &fin, 10);
+  horaSegundos = (fin != texto && *fin == '\0' &&
+                  valor >= 0 && valor < 86400 && valor % 60 == 0)
+                   ? valor : -1;
+}
+
+BLYNK_WRITE(V8)  { if (editorListo) cantidades[0] = param.asInt(); }
+BLYNK_WRITE(V9)  { if (editorListo) cantidades[1] = param.asInt(); }
+BLYNK_WRITE(V10) { if (editorListo) cantidades[2] = param.asInt(); }
+
+BLYNK_WRITE(V11) {
+  if (param.asInt() != 1) return;
+
+  if (estado == ERROR_MEMORIA) {
+    informarEditor("No se guardo: error de memoria.");
+    return;
+  }
+
+  if (!editorListo || !seleccionValida() || !memoriaLista ||
+      horaSegundos < 0) {
+    informarEditor("No se guardo: revisa la seleccion y confirma la hora.");
+    return;
+  }
+
+  for (int i = 0; i < 3; ++i) {
+    if (cantidades[i] < 0 || cantidades[i] > 3) {
+      informarEditor("No se guardo: cantidades fuera de rango (0 a 3).");
+      return;
+    }
+  }
+
+  const int indice = indiceRutina(dia, turno);
+  const int nuevaHora = horaSegundos / 3600;
+  const int nuevoMinuto = (horaSegundos % 3600) / 60;
+  const bool desactivada = cantidades[0] + cantidades[1] + cantidades[2] == 0;
+
+  Rutina anterior = {};
+  const bool existia = leerRutina(indice, anterior);
+  const bool cambioHora = existia &&
+    (anterior.hora != nuevaHora || anterior.minuto != nuevoMinuto);
+
+  struct tm local = {};
+  bool habilitarOtraTanda = false;
+
+  if (leerRelojLocal(local)) {
+    const int minutoActual = local.tm_hour * 60 + local.tm_min;
+    const int minutoNuevo = nuevaHora * 60 + nuevoMinuto;
+
+    if (dia == diaDelReloj(local) && cambioHora && !desactivada) {
+      if (minutoNuevo <= minutoActual) {
+        informarEditor("No se guardo: elige una hora futura para hoy.");
+        return;
+      }
+
+      if (registro.ultimaFecha[indice] == fechaDelReloj(local)) {
+        if (estado != ESPERA || registro.pendiente != 0) {
+          informarEditor("No se guardo: resuelve primero la tanda pendiente.");
+          return;
+        }
+        habilitarOtraTanda = true;
+      }
+    }
+  }
+
+  char clave[8];
+  char valor[24];
+  snprintf(clave, sizeof(clave), "t%d", indice);
+  snprintf(valor, sizeof(valor), "%02d:%02d | %d,%d,%d",
+           nuevaHora, nuevoMinuto,
+           cantidades[0], cantidades[1], cantidades[2]);
+
+  if (memoria.putString(clave, valor) == 0) {
+    informarEditor("Error al guardar la rutina.");
+    return;
+  }
+
+  if (habilitarOtraTanda) {
+    Registro nuevo = registro;
+    nuevo.ultimaFecha[indice] = 0;
+
+    if (!guardarRegistro(nuevo)) {
+      informarEditor("Horario guardado, pero no se habilito otra tanda hoy.");
+      cambiarEstado(ERROR_MEMORIA);
+      return;
+    }
+
+    Serial.println("Turno habilitado otra vez por cambio de hora.");
+  }
+
+  char mensaje[96];
+  snprintf(mensaje, sizeof(mensaje), "Guardada: %s %s | %s",
+           DIAS[dia], nombreTurno(turno), valor);
+  informarEditor(mensaje);
+}
+
+BLYNK_WRITE(V0) {
+  if (param.asInt() == 1 && estado == ESPERA) {
+    pruebaBuzzer = true;
+    inicioPruebaBuzzer = millis();
+  }
+}
+
+BLYNK_WRITE(V12) {
+  if (param.asInt() != 1) return;
+
+  if (estado != PUEDE_REPETIR || registro.pendiente != 1) {
+    Serial.println("Repetir rechazado: confirma primero con el boton fisico.");
+    publicarEstado();
+    return;
+  }
+
+  if (!servosListos) {
+    Serial.println("Repetir rechazado: revisa los servos.");
+    return;
+  }
+
+  comenzarSecuencia();
+}
+
+BLYNK_CONNECTED() {
+  Serial.println("Pastillero conectado a Blynk.");
+  editorListo = false;
+  dia = turno = -1;
+  publicarEstado();
+  Blynk.syncVirtual(V5, V6);
+}
+
+void comenzarSecuencia() {
+  for (int i = 0; i < 3; ++i) restantes[i] = registro.cantidad[i];
+
+  compartimento = 0;
+  fase = BUSCAR_COMPARTIMENTO;
+  pruebaBuzzer = false;
+
+  Serial.printf("Preparando %s %s | %u,%u,%u\n",
+                DIAS[diaDeIndice(registro.indiceActivo)],
+                nombreTurno(turnoDeIndice(registro.indiceActivo)),
+                static_cast<unsigned>(registro.cantidad[0]),
+                static_cast<unsigned>(registro.cantidad[1]),
+                static_cast<unsigned>(registro.cantidad[2]));
+  cambiarEstado(SIRVIENDO);
+}
+
+void revisarHorario() {
+  unsigned long ahoraMs = millis();
+  if (ahoraMs - ultimaRevision < REVISION_MS) return;
+  ultimaRevision = ahoraMs;
+
+  struct tm local = {};
+  if (!leerRelojLocal(local)) return;
+
+  const int diaSemana = diaDelReloj(local);
+  const uint32_t fecha = fechaDelReloj(local);
+
+  if (!relojListo) {
+    relojListo = true;
+    Serial.printf("Reloj listo (Puerto Rico): %s %02d:%02d:%02d\n",
+                  DIAS[diaSemana], local.tm_hour, local.tm_min, local.tm_sec);
+    actualizarPantalla();
+    publicarEstado();
+  }
+
+  if (estado != ESPERA || !memoriaLista || !servosListos) return;
+
+  const int orden[] = {MANANA, TARDE, NOCHE};
+
+  for (int t : orden) {
+    const int indice = indiceRutina(diaSemana, t);
+    if (registro.ultimaFecha[indice] >= fecha) continue;
+
+    Rutina rutina = {};
+    if (!leerRutina(indice, rutina) ||
+        rutina.hora != local.tm_hour ||
+        rutina.minuto != local.tm_min ||
+        rutina.cantidad[0] + rutina.cantidad[1] + rutina.cantidad[2] == 0) {
+      continue;
+    }
+
+    Registro nuevo = registro;
+    nuevo.ultimaFecha[indice] = fecha;
+    nuevo.fechaActiva = fecha;
+    nuevo.indiceActivo = indice;
+    nuevo.pendiente = 1;
+    for (int i = 0; i < 3; ++i) nuevo.cantidad[i] = rutina.cantidad[i];
+
+    if (!guardarRegistro(nuevo)) {
+      cambiarEstado(ERROR_MEMORIA);
+      return;
+    }
+
+    comenzarSecuencia();
+    return;
+  }
+}
+
+void avanzarServos(unsigned long ahora) {
+  if (estado != SIRVIENDO) return;
+
+  if (fase == SERVO_ABIERTO) {
+    if (ahora - inicioFase >= ABIERTO_MS) {
+      servos[compartimento].write(ANGULO_CERRADO[compartimento]);
+      inicioFase = ahora;
+      fase = ESPERAR_CIERRE;
+    }
+    return;
+  }
+
+  if (fase == ESPERAR_CIERRE) {
+    if (ahora - inicioFase < PAUSA_CIERRE_MS) return;
+    --restantes[compartimento];
+    fase = BUSCAR_COMPARTIMENTO;
+  }
+
+  while (compartimento < 3 && restantes[compartimento] == 0) {
+    ++compartimento;
+  }
+
+  if (compartimento < 3) {
+    Serial.printf("Ciclo de servo: compartimento %d\n", compartimento + 1);
+    servos[compartimento].write(ANGULO_ABIERTO[compartimento]);
+    inicioFase = millis();
+    fase = SERVO_ABIERTO;
+    return;
+  }
+
+  Registro nuevo = registro;
+  nuevo.pendiente = 2;
+
+  if (!guardarRegistro(nuevo)) {
+    cambiarEstado(ERROR_MEMORIA);
+    return;
+  }
+
+  avisoPendiente = true;
+  cambiarEstado(LISTO);
+}
+
+void confirmarConBoton() {
+  if (estado == INTERRUMPIDO) {
+    cambiarEstado(PUEDE_REPETIR);
+    return;
+  }
+
+  if (estado != LISTO) return;
+
+  Registro nuevo = registro;
+  nuevo.pendiente = 0;
+  nuevo.fechaActiva = 0;
+  nuevo.indiceActivo = 0;
+  for (int i = 0; i < 3; ++i) nuevo.cantidad[i] = 0;
+
+  if (!guardarRegistro(nuevo)) {
+    cambiarEstado(ERROR_MEMORIA);
+    return;
+  }
+
+  avisoPendiente = false;
+  Serial.println("Retiro confirmado con el boton fisico.");
+  cambiarEstado(ESPERA);
+}
+
+void revisarBoton(unsigned long ahora) {
+  const bool lectura = digitalRead(PIN_BOTON);
+
+  if (lectura != botonCrudo) {
+    botonCrudo = lectura;
+    cambioBoton = ahora;
+  }
+
+  if (ahora - cambioBoton < 35UL) return;
+
+  if (lectura == HIGH) botonArmado = true;
+
+  if (lectura != botonEstable) {
+    botonEstable = lectura;
+    if (botonEstable == LOW && botonArmado) confirmarConBoton();
+  }
+}
+
+void actualizarBuzzer(unsigned long ahora) {
+  if (pruebaBuzzer && ahora - inicioPruebaBuzzer >= 500UL) {
+    pruebaBuzzer = false;
+  }
+
+  const bool sonar = estado == LISTO
+    ? ((ahora - inicioAlarma) / 500UL) % 2 == 0
+    : estado == ESPERA && pruebaBuzzer;
+
+  if (buzzerListo && sonar != buzzerEncendido) {
+    ledcWrite(PIN_BUZZER, sonar ? 512 : 0);
+    buzzerEncendido = sonar;
+  }
+}
+
+void enviarAvisoSiProcede() {
+  if (!avisoPendiente || estado != LISTO || !Blynk.connected()) return;
+
+  char mensaje[96];
+  snprintf(mensaje, sizeof(mensaje), "%s %s: tanda lista para retirar.",
+           DIAS[diaDeIndice(registro.indiceActivo)],
+           nombreTurno(turnoDeIndice(registro.indiceActivo)));
+
+  Blynk.logEvent("recordatorio_pastilla", mensaje);
+  avisoPendiente = false;
+}
+
+void setup() {
+  Serial.begin(115200);
+  Serial.println("\nPASTILLERO - MANANA, TARDE Y NOCHE");
+
+  pinMode(PIN_ROJO, OUTPUT);
+  pinMode(PIN_AMARILLO, OUTPUT);
+  pinMode(PIN_VERDE, OUTPUT);
+  pinMode(PIN_BOTON, INPUT_PULLUP);
+
+  botonCrudo = botonEstable = digitalRead(PIN_BOTON);
+  cambioBoton = millis();
+
+  for (int i = 0; i < 3; ++i) {
+    servos[i].setPeriodHertz(50);
+    servos[i].attach(PIN_SERVO[i]);
+
+    if (servos[i].attached()) {
+      servos[i].write(ANGULO_CERRADO[i]);
+    } else {
+      servosListos = false;
+      Serial.printf("No se pudo iniciar el servo %d.\n", i + 1);
+    }
+  }
+
+  buzzerListo = ledcAttachChannel(PIN_BUZZER, 1000, 10, CANAL_BUZZER);
+  if (buzzerListo) ledcWrite(PIN_BUZZER, 0);
+
+  Wire.begin(21, 22);
+  lcdListo = lcd.begin(16, 2) == 0;
+  if (lcdListo) lcd.backlight();
+
+  memoriaLista = memoria.begin("rutinas", false);
+
+  if (!cargarRegistro()) {
+    cambiarEstado(ERROR_MEMORIA);
+  } else if (registro.pendiente == 1) {
+    cambiarEstado(INTERRUMPIDO);
+  } else if (registro.pendiente == 2) {
+    cambiarEstado(LISTO);
+  } else {
+    cambiarEstado(ESPERA);
+  }
+
+  WiFi.mode(WIFI_STA);
+  WiFi.setAutoReconnect(true);
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  configTzTime("AST4", "pool.ntp.org", "time.nist.gov");
+
+  Blynk.config(BLYNK_AUTH_TOKEN);
+  ultimoIntento = millis() - RECONEXION_MS;
+}
+
+void loop() {
+  revisarBoton(millis());
+  revisarHorario();
+  avanzarServos(millis());
+  actualizarBuzzer(millis());
+
+  if (WiFi.status() == WL_CONNECTED) {
+    if (Blynk.connected()) {
+      Blynk.run();
+      enviarAvisoSiProcede();
+    } else if (estado != SIRVIENDO &&
+               millis() - ultimoIntento >= RECONEXION_MS) {
+      ultimoIntento = millis();
+      Blynk.connect(500);
+    }
+  }
+}
+\end{lstlisting}
+\end{document}
