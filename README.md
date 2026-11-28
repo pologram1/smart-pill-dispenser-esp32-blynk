@@ -44,6 +44,17 @@ images/
 README.md
 ```
 
+## Official final deliverables (November 2026)
+
+The team selected these definitive submission PDFs:
+
+- **IEEE technical report:** `Microprocessor_Final_Proyect-3.pdf` (11 pages, with firmware and flowchart appendices).
+- **Presentation:** `Smart Pill Dispenser with Scheduled Reminders Presentation.pdf` (14 slides, including mechanical development, assembly, challenges and conclusions).
+
+The source files have been reviewed. **The PDF binaries have not yet been attached to this repository.** When uploading via GitHub, place both in `docs/` and then replace this note with links. Details are recorded in [Official Deliverables](docs/OFFICIAL_DELIVERABLES.md).
+
+The presentation describes tests with aluminum pill substitutes and reports that adjusted mechanics delivered programmed quantities. No per-trial quantitative measurements are included in these PDFs; engineering validation should continue to distinguish reported demonstrations from measured release reliability.
+
 ## Running the ESP32 firmware
 
 1. Install Arduino IDE and the ESP32 board package.
