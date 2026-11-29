@@ -2,7 +2,7 @@
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage[english]{babel}
-\usepackage{graphicx,booktabs,array,amsmath,xcolor,listings}
+\usepackage{graphicx,booktabs,array,amsmath,xcolor,listings,float}
 \usepackage{capt-of}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric}
@@ -83,7 +83,7 @@ The electronic circuit assigns one servo signal to each gate; LCD status is comm
 \photo{cad_top.png}{Top-view CAD layout showing separate reservoirs and the collection area.}{cadtop}{1.22in}
 Each reservoir is associated with a servo-driven opening. The firmware sets a $90^\circ$ open position for 1500~ms, followed by a $0^\circ$ closed position and a 700~ms pause. The CAD model was subsequently fabricated as a 3D-printed housing. Photographs document the enclosure and powered display, but physical item-count accuracy remains to be measured.
 \section{Component Cost}
-\begin{table}[!t]
+\begin{table}[H]
 \centering
 \caption{Estimated Component Costs (USD)}\label{tab:cost}
 \footnotesize
