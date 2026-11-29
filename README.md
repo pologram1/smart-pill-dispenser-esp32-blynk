@@ -57,6 +57,7 @@ The presentation describes tests with aluminum pill substitutes and reports that
 
 ## Final technical datasheet
 
+- [Read the datasheet on GitHub](docs/TECHNICAL_DATASHEET.md)
 - [Final revised datasheet LaTeX source](docs/Smart_Pill_Dispenser_Final_Datasheet_Revised.tex) — **added to GitHub**
 - The matching two-page PDF (`docs/Smart_Pill_Dispenser_Final_Datasheet_Revised.pdf`) is prepared for upload, but not yet committed.
 - See [image assets](images/README.md) for the seven original screenshots and photographs prepared for upload. GitHub currently contains their inventory, not the image files.
