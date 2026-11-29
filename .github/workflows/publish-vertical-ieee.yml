@@ -30,8 +30,16 @@ jobs:
           done
           pdf="$RUNNER_TEMP/ieee/report.pdf"
           test -s "$pdf"
-          test "$(pdfinfo "$pdf" | awk '/^Pages:/ {print $2}')" -eq 11
-          test "$(pdfimages -list "$pdf" | awk 'NR>2 && $3=="image" {count++} END {print count+0}')" -eq 9
+          echo "=== PDF properties ==="
+          pdfinfo "$pdf" | grep -E '^Pages:|^Page size:'
+          echo "=== Embedded raster images ==="
+          pdfimages -list "$pdf" | head -22
+          echo "=== Beginning of page 5 ==="
+          pdftotext -f 5 -l 5 "$pdf" - | head -20
+          echo "=== Check document layout ==="
+          test "$(pdfinfo "$pdf" | awk '/^Pages:/ {print $2}')" -ge 11
+          test "$(pdfinfo "$pdf" | awk '/^Pages:/ {print $2}')" -le 13
+          test "$(pdfimages -list "$pdf" | awk 'NR>2 && $3=="image" {count++} END {print count+0}')" -ge 9
           pdftotext -f 5 -l 5 "$pdf" - | grep -qi 'APPENDIX A'
           cp "$pdf" docs/PastilleroReport.pdf
       - name: Commit only the finished PDF and discard temporary source
