@@ -1,0 +1,52 @@
+name: Publish final report and datasheet PDFs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/publish-pdfs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Install LaTeX
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+            texlive-latex-base texlive-latex-recommended texlive-latex-extra \
+            texlive-pictures texlive-publishers texlive-fonts-recommended \
+            lmodern poppler-utils
+      - name: Build final PDFs from existing report and datasheet
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/report-build /tmp/datasheet-build
+          for pass in 1 2; do
+            pdflatex -interaction=nonstopmode -halt-on-error \
+              -output-directory=/tmp/report-build docs/IEEE_Report.tex >/tmp/ieee-build.log
+            pdflatex -interaction=nonstopmode -halt-on-error \
+              -output-directory=/tmp/datasheet-build docs/Smart_Pill_Dispenser_Final_Datasheet_Revised.tex >/tmp/datasheet-build.log
+          done
+          test "$(pdfinfo /tmp/report-build/IEEE_Report.pdf | awk '/^Pages:/ {print $2}')" = 11
+          test "$(pdfinfo /tmp/datasheet-build/Smart_Pill_Dispenser_Final_Datasheet_Revised.pdf | awk '/^Pages:/ {print $2}')" = 2
+          cp /tmp/report-build/IEEE_Report.pdf docs/Pastillero_IEEE_Costos_Debajo_Tabla_III.pdf
+          cp /tmp/datasheet-build/Smart_Pill_Dispenser_Final_Datasheet_Revised.pdf docs/Smart_Pill_Dispenser_Final_Datasheet_With_Costs.pdf
+      - name: Commit the two PDFs
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/Pastillero_IEEE_Costos_Debajo_Tabla_III.pdf docs/Smart_Pill_Dispenser_Final_Datasheet_With_Costs.pdf
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish final IEEE report and technical datasheet PDFs"
+            git push
+          fi
