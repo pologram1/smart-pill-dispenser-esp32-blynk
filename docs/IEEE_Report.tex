@@ -9,6 +9,8 @@
 \usepackage[hidelinks]{hyperref}
 \graphicspath{{./}{images/}}
 \definecolor{codeblue}{RGB}{20,63,123}
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\intextsep}{7pt plus 2pt minus 2pt}
 \lstdefinestyle{fw}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\color{codeblue},breaklines=true,breakatwhitespace=false,columns=fullflexible,numbers=left,numberstyle=\tiny,numbersep=3pt,frame=single,tabsize=2,showstringspaces=false}
 % Figures may be uploaded in the project root or in an images/ folder.
 % When a photograph is not available, print a conspicuous placeholder.
@@ -21,6 +23,18 @@
 }{\fbox{\parbox[c][#4][c]{.91\columnwidth}{\centering\footnotesize
 Image pending: \texttt{\detokenize{#1}}}}}}%
 \caption{#2}\label{fig:#3}\end{figure}}
+
+% Reuse uploaded Overleaf images from either the root or images/ folder.
+\newcommand{\inlinephoto}[2]{%
+\IfFileExists{#1}{\includegraphics[width=\linewidth,height=#2,keepaspectratio]{#1}}{%
+\IfFileExists{images/#1}{\includegraphics[width=\linewidth,height=#2,keepaspectratio]{images/#1}}{%
+\fbox{\parbox[c][#2][c]{.86\linewidth}{\centering\footnotesize Image pending:\\ \texttt{\detokenize{#1}}}}}}%
+}
+\newcommand{\photoH}[4]{%
+\begin{figure}[H]\centering
+\inlinephoto{#1}{#4}
+\caption{#2}\label{fig:#3}
+\end{figure}}
 \title{Three-Compartment Smart Pill Dispenser Using ESP32 and Blynk}
 \author{\IEEEauthorblockN{Miguel A. De Jesus-Rosa}\IEEEauthorblockA{Electrical Engineering Department\\Universidad Ana G. M\'endez, Gurabo Campus\\\texttt{mde472@email.uagm.edu}}\and\IEEEauthorblockN{Jordi A. Farre Sabillon}\IEEEauthorblockA{Electrical Engineering Department\\Universidad Ana G. M\'endez, Gurabo Campus\\\texttt{jfarre3@email.uagm.edu}}}
 \begin{document}
@@ -36,20 +50,13 @@ Medication schedules can require different medications at different times. Conve
 Using Blynk, the user selects a weekday, Morning/Afternoon/Night shift, scheduled hour and minute, and independent quantities $q_1,q_2,q_3$ (each 0--3). A saved routine requests $q_i$ gate cycles from compartment $i$ at that time. A zero skips the compartment. Each gate is operated sequentially; the LCD and LEDs indicate status, and a buzzer sounds when the collection is ready. Physical acknowledgment records collection interaction. A gate cycle is \emph{not} proof that exactly one pill fell; release accuracy must be measured.
 \subsection{Physical architecture}
 The physical controller uses an ESP32-WROOM-DA \cite{esp} with three servos, a 16$\times$2 I\textsuperscript{2}C LCD, red/yellow/green LEDs, a buzzer, and one physical acknowledgment button. The Arduino Uno simulation separately has ACK, TEST, and DISPLAY MENU buttons. For the ESP32, Wi-Fi connectivity enables Blynk configuration and status. The latest firmware uses Network Time Protocol (NTP), not a separate DS3231 module. Servo power must come from a correctly rated regulated supply sharing ground with the ESP32. I\textsuperscript{2}C pull-ups must remain compatible with 3.3-V GPIO logic.
-% Table I and Figure 1 stay together in the output; screenshots appear directly below the table.
-\begin{figure}[!t]\centering\captionof{table}{Physical ESP32 Wiring Defined by Firmware}\label{tab:gpio}\footnotesize\begin{tabular}{@{}ll@{}}\toprule Peripheral & ESP32 GPIO \\\midrule Servos 1, 2, 3 & 25, 26, 27 \\ Status LEDs (red, yellow, green) & 16, 17, 18 \\ PWM buzzer & 13 \\ Collection ACK button & 32 (input pull-up) \\ LCD I\textsuperscript{2}C SDA / SCL & 21 / 22 \\\bottomrule\end{tabular}
-\par\vspace{6pt}
-\noindent\textbf{Preliminary Tinkercad Simulation.}\par\vspace{2pt}
-{\footnotesize\raggedright
-Before building the ESP32 version, an Arduino Uno model was created in
-Tinkercad \cite{tinkercad} to visualize the wiring and planned behavior of the LCD,
-servos, LEDs, buzzer, and buttons. This preliminary simulation helped
-shape the physical design; the final system uses an ESP32 and Blynk
-for scheduled dispensing and mobile alerts.\par}
-\vspace{5pt}
-% Figure 1 follows this explanation directly below Table I.
-% Use existing Overleaf filenames; no duplicated figures or invented images.
+\section{Circuit and Mechanical Design}
+\begin{table}[H]\centering\caption{Physical ESP32 Wiring Defined by Firmware}\label{tab:gpio}\footnotesize\begin{tabular}{@{}ll@{}}\toprule Peripheral & ESP32 GPIO \\\midrule Servos 1, 2, 3 & 25, 26, 27 \\ Status LEDs (red, yellow, green) & 16, 17, 18 \\ PWM buzzer & 13 \\ Collection ACK button & 32 (input pull-up) \\ LCD I\textsuperscript{2}C SDA / SCL & 21 / 22 \\\bottomrule\end{tabular}
+\end{table}
+\subsection{Preliminary Tinkercad Simulation}
+Before building the ESP32 version, an Arduino Uno model was created in Tinkercad \cite{tinkercad} to visualize the wiring and planned behavior of the LCD, servos, LEDs, buzzer, and buttons. This preliminary simulation helped shape the physical design; the final system uses an ESP32 and Blynk for scheduled dispensing and mobile alerts.
 
+\begin{figure}[H]
 \centering
 \IfFileExists{tinkercad_circuit.png}{%
   \includegraphics[width=.96\columnwidth,height=1.28in,keepaspectratio]{tinkercad_circuit.png}%
@@ -76,46 +83,44 @@ for scheduled dispensing and mobile alerts.\par}
 \captionof{figure}{Preliminary Tinkercad simulation: (a) Arduino Uno circuit, (b) LCD prompt, and (c) simulation result.}
 \label{fig:sim}
 \end{figure}
-\section{Circuit and Mechanical Design}
+
 The electronic circuit assigns one servo signal to each gate; LCD status is communicated over I\textsuperscript{2}C, while LEDs and the buzzer are digital outputs. Table~\ref{tab:gpio} gives the firmware pinout. The complete circuit diagram and operating flowchart appear in the annex after the four-page technical report. Figure~\ref{fig:sim} illustrates the preliminary Arduino simulation \cite{arduino}, which uses 30-, 60-, and 90-second demonstration events rather than real weekly scheduling.
 
-\photo{cad_front.png}{Front view of the proposed three-reservoir body and shared collection tray (CAD rendering, not a physical photograph).}{cadfront}{1.32in}
-\photo{cad_top.png}{Top-view CAD layout showing separate reservoirs and the collection area.}{cadtop}{1.22in}
+\photoH{cad_front.png}{Front view of the proposed three-reservoir body and shared collection tray (CAD rendering, not a physical photograph).}{cadfront}{1.32in}
+\photoH{cad_top.png}{Top-view CAD layout showing separate reservoirs and the collection area.}{cadtop}{1.22in}
 Each reservoir is associated with a servo-driven opening. The firmware sets a $90^\circ$ open position for 1500~ms, followed by a $0^\circ$ closed position and a 700~ms pause. The CAD model was subsequently fabricated as a 3D-printed housing. Photographs document the enclosure and powered display, but physical item-count accuracy remains to be measured.
-\section{Component Cost}
-\begin{table}[H]
-\centering
-\caption{Estimated Component Costs (USD)}\label{tab:cost}
-\footnotesize
-\begin{tabular}{@{}p{.66\columnwidth}r@{}}
-\toprule
-\textbf{Component} & \textbf{Price}\\
-\midrule
-ESP32-DevKitC-DA board (1) & \$15.00\\
-Micro servomotors (3-pack) & \$10.99\\
-16$\times$2 I\textsuperscript{2}C LCD (1) & \$8.50\\
-Breadboard and jumper wires (1 set) & \$9.95\\
-Piezo buzzer (1) & \$1.50\\
-LEDs (25-pack) & \$4.95\\
-220 $\Omega$ resistors (25-pack) & \$0.75\\
-Pushbuttons (10-pack) & \$2.50\\
-\midrule
-\textbf{Total for listed parts} & \textbf{\$54.14}\\
-\bottomrule
-\end{tabular}
-\end{table}
-
 \section{Blynk Configuration and Operating Method}
 \subsection{Mobile scheduling}
 The Blynk mobile template \cite{blynk,blynktime} is named \texttt{Pastillero} (template ID \texttt{TMPL2vssFoUW8}). The interface selects the day (V5), shift (V6), time (V7), and quantities for compartments 1--3 (V8--V10); V11 saves the routine and V12 requests a guarded repeat. Additional datastreams include V0 (buzzer test), V1 (device state), and V3 (editor feedback); the complete pin mapping is documented in the annex. Seven days times three shifts provide 21 schedule slots, stored using ESP32 \texttt{Preferences} \cite{prefs}. A saved Thursday Afternoon example in Fig.~\ref{fig:blynk} is 21:39 with quantities $(3,3,3)$; this documents the mobile configuration, not a verified drop count.
-\photo{blynk_interface.png}{Developed Blynk configuration screen with weekday, shift, time, independent quantities, Save, and Repeat controls.}{blynk}{2.04in}
+
+\begin{figure}[H]
+\centering
+\inlinephoto{blynk_interface.png}{1.44in}
+\caption{Blynk configuration screen with day, shift, time, quantities, Save, and Repeat.}\label{fig:blynk}
+\end{figure}
+
 \subsection{Timed dispensing and user confirmation}
 The ESP32 synchronizes local time with NTP servers using Puerto Rico's UTC$-4$ zone, checks scheduled routines, and saves execution records in nonvolatile memory. At a matching minute, a state machine runs only the requested servo cycles for each compartment. Its operating states include waiting, dispensing, ready for collection, interrupted, repeat eligible, and memory error. When ready, the buzzer and green LED activate. The physical button acknowledges collection; after an interrupted sequence, tray clearing must be acknowledged before Blynk can request a repeat. The firmware calls \texttt{Blynk.logEvent("recordatorio\_pastilla", ...)} when a batch is ready and cloud-connected \cite{eventapi,events}; a newly supplied phone screenshot confirms receipt of a Blynk reminder, although notification latency has not been measured.
+% Supporting images for Blynk setup and demonstration, grouped before evaluation.
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{.48\columnwidth}\centering
+\inlinephoto{physical_prototype.png}{1.00in}\par\vspace{2pt}
+\captionof{figure}{3D-printed enclosure before installation of the electronics.}\label{fig:housing}
+\end{minipage}\hfill
+\begin{minipage}[t]{.48\columnwidth}\centering
+\inlinephoto{physical_prototype2.png}{1.00in}\par\vspace{2pt}
+\captionof{figure}{Assembled dispenser with powered LCD and connected electronics.}\label{fig:physical}
+\end{minipage}
+\par\vspace{3pt}
+\inlinephoto{blynk_notification.png}{.76in}
+\caption{Received Blynk phone notification: Friday afternoon batch ready for collection.}\label{fig:push}
+\end{figure}
+
 \section{Evaluation and Results}
 The supplied photographs document a fabricated, assembled dispenser with a powered 16$\times$2 LCD displaying ``Pastillero / En espera,'' an illuminated indicator, and a connected external circuit (Fig.~\ref{fig:physical}). A separate phone screenshot documents receipt of a Blynk reminder stating that a Friday Afternoon batch is ready for collection (Fig.~\ref{fig:push}). This verifies an observed notification on the phone, but not measured release accuracy or that the number of collected test items matched the requested quantities. Timing error in future tests is $e_t=t_{\mathrm{observed}}-t_{\mathrm{scheduled}}$.
-\photo{physical_prototype.png}{3D-printed dispenser enclosure before installation of the electronics.}{housing}{1.35in}
-\photo{physical_prototype2.png}{Assembled 3D-printed dispenser with illuminated LCD, indicator LED, three reservoirs, and connected electronics.}{physical}{1.35in}
-\photo{blynk_notification.png}{Received Blynk phone notification: Friday afternoon batch ready for collection.}{push}{0.76in}
+
+
 \section{Controller Software and Validation Method}
 \subsection{Data communication and stored schedules}
 The Blynk application sends selector values through virtual datastreams to the ESP32 over Wi-Fi. The weekday selection is mapped to one of seven indices, while the shift selector distinguishes Morning, Afternoon, and Night. For each selected routine, the time and three quantities are validated before an entry is saved. The firmware represents stored schedule entries as time and quantity values and also records executed dates to reduce the likelihood of replaying an already processed routine after restart. The current firmware holds 21 weekly slots; the device's actual clock comes from NTP and may need resynchronization following a loss of power. These details correspond to the source listing in the annex.
@@ -148,11 +153,11 @@ One of the main challenges was moving from a virtual simulation to a physical de
 Overall, this project gave us valuable experience in hardware assembly, embedded programming, and IoT integration. Although further testing is needed to verify dispensing accuracy and mechanical reliability, the prototype demonstrates the potential of combining these technologies to make medication management more convenient.
   
 \begin{thebibliography}{00}
-\bibitem{prefs} Espressif Systems, \emph{Preferences}, Arduino ESP32 Documentation. [Online]. Available: \url{https://docs.espressif.com/projects/arduino-esp32/en/latest/api/preferences.html}.
-\bibitem{blynktime} Blynk, \emph{Time Input}, Blynk Documentation. [Online]. Available: \url{https://docs.blynk.io/en/blynk.apps/widgets-interface/time-input}.
-\bibitem{eventapi} Blynk, \emph{How to Send/Log Events}, Blynk Documentation. [Online]. Available: \url{https://docs.blynk.io/en/blynk.console/templates/events/custom-events/events--how-to-log-events}.
-\bibitem{events} Blynk, \emph{Events}, Blynk Documentation. [Online]. Available: \url{https://docs.blynk.io/en/blynk.console/templates/events}.
-\bibitem{ds3231} Analog Devices, \emph{DS3231: Extremely Accurate I\textsuperscript{2}C-Integrated RTC/TCXO/Crystal}, datasheet, rev. 10. [Online]. Available: \url{https://www.analog.com/en/products/ds3231.html}.
+\bibitem{prefs} Espressif Systems, ``Preferences,'' \emph{Arduino ESP32 Documentation}. [Online]. Available: \url{https://docs.espressif.com/projects/arduino-esp32/en/latest/api/preferences.html}.
+\bibitem{blynktime} Blynk, ``Time Input,'' \emph{Blynk Documentation}. [Online]. Available: \url{https://docs.blynk.io/en/blynk.apps/widgets-interface/time-input}.
+\bibitem{eventapi} Blynk, ``How to Send/Log Events,'' \emph{Blynk Documentation}. [Online]. Available: \url{https://docs.blynk.io/en/blynk.console/templates/events/custom-events/events--how-to-log-events}.
+\bibitem{events} Blynk, ``Events,'' \emph{Blynk Documentation}. [Online]. Available: \url{https://docs.blynk.io/en/blynk.console/templates/events}.
+\bibitem{ds3231} Analog Devices, ``DS3231: Extremely Accurate I\textsuperscript{2}C-Integrated RTC/TCXO/Crystal,'' datasheet, rev. 10. [Online]. Available: \url{https://www.analog.com/en/products/ds3231.html}.
 \bibitem{esp} Espressif Systems, ``ESP32 Series Datasheet.'' [Online]. Available: \url{https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf}.
 \bibitem{blynk} Blynk, ``Blynk IoT Documentation.'' [Online]. Available: \url{https://docs.blynk.io/}.
 \bibitem{arduino} Arduino, ``Arduino Language Reference.'' [Online]. Available: \url{https://docs.arduino.cc/language-reference/}.
@@ -231,8 +236,9 @@ V11 & Save schedule command\\
 V12 & Repeat eligible interrupted cycle\\
 \bottomrule\end{tabular}
 \end{table}
+\clearpage
 \subsection{Electrical and timing parameters}
-\begin{table}[!ht]\centering\caption{Firmware Parameters and Hardware Connections}\label{tab:annexparams}\footnotesize
+\begin{table}[H]\centering\caption{Firmware Parameters and Hardware Connections}\label{tab:annexparams}\footnotesize
 \begin{tabular}{@{}p{.51\columnwidth}p{.41\columnwidth}@{}}\toprule Parameter & Value\\\midrule
 Controller & ESP32-WROOM-DA development board\\
 Display & 16$\times$2 LCD, I\textsuperscript{2}C\\
@@ -249,6 +255,29 @@ Stored routine slots & 7 days $\times$ 3 shifts $=21$\\
 Time base & NTP, AST (Puerto Rico, UTC$-4$)\\
 Notification event & \texttt{recordatorio\_pastilla}\\
 \bottomrule\end{tabular}\end{table}
+
+\section{Component Cost}
+\begin{table}[H]
+\centering
+\caption{Estimated Component Costs (USD)}\label{tab:cost}
+\footnotesize
+\begin{tabular}{@{}p{.66\columnwidth}r@{}}
+\toprule
+\textbf{Component} & \textbf{Price}\\
+\midrule
+ESP32-DevKitC-DA board (1) & \$15.00\\
+Micro servomotors (3-pack) & \$10.99\\
+16$\times$2 I\textsuperscript{2}C LCD (1) & \$8.50\\
+Breadboard and jumper wires (1 set) & \$9.95\\
+Piezo buzzer (1) & \$1.50\\
+LEDs (25-pack) & \$4.95\\
+220 $\Omega$ resistors (25-pack) & \$0.75\\
+Pushbuttons (10-pack) & \$2.50\\
+\midrule
+\textbf{Total for listed parts} & \textbf{\$54.14}\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Supplemental Verification Record}
 \subsection{What the supplied images establish}
@@ -1035,4 +1064,5 @@ void loop() {
   }
 }
 \end{lstlisting}
+
 \end{document}
