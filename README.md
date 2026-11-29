@@ -1,95 +1,117 @@
 # Smart Pill Dispenser | ESP32 + Blynk IoT
 
-**Microprocessors Final Project — Universidad Ana G. Méndez, Gurabo Campus**  
-**Authors:** Miguel A. De Jesus-Rosa and Jordi A. Farre Sabillon  
-**Professor:** Daniel Ernesto Mera
+**A three-compartment pill dispenser with scheduled release, local alerts, and Blynk mobile control.**
 
-## Project overview
+**Microprocessors Final Project** · Universidad Ana G. Méndez, Gurabo Campus  
+**Developers:** Miguel A. De Jesus-Rosa and Jordi A. Farre Sabillon  
+**Instructor:** Prof. Daniel Ernesto Mera
 
-This prototype is a three-compartment smart pill dispenser. Each compartment is intended to hold a distinct pill type (A, B, or C). Using the **Blynk IoT** mobile dashboard, a user can select the weekday, shift (Morning/Afternoon/Night), exact time, and the number of **requested dispensing cycles (0–3)** from each compartment.
+| Physical ESP32 prototype | Blynk mobile dashboard |
+|:---:|:---:|
+| ![Assembled 3D-printed pill dispenser, LCD and electronics](images/physical_prototype2.png) | ![Blynk scheduler with weekday, shift, time and compartment quantities](images/blynk_interface.png) |
+| 3D-printed enclosure, servo gates, LCD and electronics | Select a schedule and quantity for each compartment |
 
-At the scheduled time, an **ESP32-WROOM-DA** commands the selected servomotors in sequence so the released items can reach a shared collection tray. A 16×2 I2C LCD, LEDs, and a buzzer display local status and an event can request a mobile notification when the batch is ready.
+## Quick links
 
-**Important:** A commanded servo cycle is not a verified pill count. This prototype is **not a clinical or unsupervised medication administration device**. Use inert test objects for evaluation.
+| Explore | Resource |
+|---|---|
+| **Physical prototype demo** | [What the 17-second recording shows](demo/README.md) · **MP4 upload still pending** |
+| **Tinkercad simulation** | [Open the Arduino Uno circuit](https://www.tinkercad.com/things/8TVlpYnye2H-microprocessor-proyect) |
+| **Simulation source** | [Arduino Uno sketch](simulation/Smart_Pill_Dispenser_Tinkercad_UNO.ino) · [wiring and operation](simulation/README.md) |
+| **Physical firmware** | [ESP32 + Blynk sketch](firmware/Pastillero_Blynk.ino) |
+| **Engineering report** | [IEEE Overleaf source](docs/IEEE_Report.tex) |
+| **Technical datasheet** | [Overleaf source](docs/Smart_Pill_Dispenser_Final_Datasheet_Revised.tex) · [readable summary](docs/TECHNICAL_DATASHEET.md) |
+| **Circuit connections** | [Hardware and GPIO map](docs/HARDWARE.md) |
+| **App setup** | [Blynk virtual pins and notifications](docs/BLYNK_SETUP.md) |
+| **Testing scope** | [Evidence and tests still needed](docs/TESTING.md) |
 
-## Main features
+## How it works
 
-- 3 independent containers and servo-controlled gates
-- 21 weekly schedule slots: 7 weekdays × 3 shifts
-- Per-compartment quantities of 0–3 commanded release cycles
-- Blynk dashboard with Save and Repeat controls
-- Puerto Rico local time (AST, UTC−4), synchronized using NTP
-- Persistent schedules and execution records via ESP32 Preferences
-- 16×2 LCD, LEDs, buzzer, and a physical collection confirmation button
-- Blynk event code: `recordatorio_pastilla`
-- Arduino Uno Tinkercad proof-of-concept and 3D-printed housing model
+Each of the three cylindrical containers holds a separate pill type (A, B, or C). In **Blynk**, the user selects a weekday, a shift (Morning, Afternoon, or Night), an exact time, and a requested quantity for each compartment. The ESP32 checks the saved schedule and sequentially commands the relevant servos to release items into a shared collection tray.
 
-## Evidence and current status
+The 16×2 I²C LCD, LEDs, and buzzer communicate the operating state. The physical button acknowledges collection. Once a programmed batch reaches the ready state, the ESP32 can request a **Blynk** mobile notification through the `recordatorio_pastilla` event.
 
-The project materials show a CAD enclosure, an assembled 3D-printed prototype with an illuminated LCD, a configured Blynk dashboard, and a phone screenshot of a received notification. **Measured dispensing accuracy, obstruction/jam reliability, and power-outage recovery remain unverified.** The Blynk dashboard example and received push notification are separate pieces of evidence, not a documented single end-to-end dispense test.
+**Important distinction:** The firmware counts commanded servo cycles, not individual pills detected by a sensor. Reliable one-pill-per-cycle delivery has not been quantified in the repository's test data.
+
+### Implemented features
+
+- **3** independently controlled dispensing gates
+- **21** weekly routine slots (7 days × 3 shifts)
+- **0–3** requested release cycles per compartment and routine
+- Wi-Fi/NTP time synchronization for Puerto Rico (UTC−4)
+- Persistent schedule and execution data using ESP32 Preferences
+- LCD status, red/yellow/green indicator LEDs, buzzer, and physical acknowledgment
+- Blynk `Save` and guarded `Repeat` controls; real mobile event notifications
+
+## Physical prototype demonstration
+
+The supplied **17-second recording** shows the assembled device's LCD advancing through:
+
+`En espera` → `Preparando / Espere...` → `Listo! retire / Pulse al retirar` → `En espera`.
+
+[Read demonstration notes](demo/README.md). The original recording was renamed `Smart_Pill_Dispenser_Prototype_Demonstration.mp4`; **the MP4 is not yet committed to this repository**. When uploaded, it should be placed at `demo/Smart_Pill_Dispenser_Prototype_Demonstration.mp4`.
+
+The video shows the physical operating sequence, not a measured dispensing success rate. The notification below was documented separately.
+
+![Blynk push notification received on a phone](images/blynk_notification.png)
+
+## Development stages
+
+1. **Electronics concept:** Arduino Uno Tinkercad simulation with three servos, LCD, LEDs, buzzer, and ACK / TEST / DISPLAY MENU buttons. Simulated events occur at 30, 60, and 90 seconds.
+2. **Mechanical design:** Three-reservoir CAD design, followed by a 3D-printed housing and shared collection tray.
+3. **Physical controller:** ESP32-WROOM-DA firmware with weekly scheduling, nonvolatile memory, servo control, local alarms, and Blynk connectivity.
+4. **Demonstration:** Assembled LCD-equipped device and an observed Blynk phone notification, with separate photo and video evidence.
+
+| CAD front view | CAD top view |
+|:---:|:---:|
+| ![Front CAD of pill dispenser with tray](images/cad_front.png) | ![CAD top view of three reservoirs](images/cad_top.png) |
 
 ## Repository structure
 
 ```text
-firmware/
-  Pastillero_Blynk.ino       ESP32 source (credentials replaced with placeholders)
-docs/
-  IEEE_Report.tex           IEEE/Overleaf report with annexes
-  HARDWARE.md               GPIO mapping and hardware notes
-  BLYNK_SETUP.md            Mobile dashboard and datastream configuration
-  TESTING.md                Evidence and remaining test methodology
-images/
-  README.md                 Image filenames and upload guidance
-.gitignore
-README.md
+smart-pill-dispenser-esp32-blynk/
+├── README.md
+├── firmware/
+│   └── Pastillero_Blynk.ino
+├── simulation/
+│   ├── Smart_Pill_Dispenser_Tinkercad_UNO.ino
+│   └── README.md
+├── demo/
+│   └── README.md                   # MP4 upload pending
+├── docs/
+│   ├── IEEE_Report.tex
+│   ├── Smart_Pill_Dispenser_Final_Datasheet_Revised.tex
+│   ├── TECHNICAL_DATASHEET.md
+│   ├── HARDWARE.md
+│   ├── BLYNK_SETUP.md
+│   ├── TESTING.md
+│   └── OFFICIAL_DELIVERABLES.md
+└── images/
+    └── 9 project photographs and screenshots
 ```
 
-## Latest IEEE report and technical datasheet (November 2026)
+## Getting started with the ESP32
 
-The most recent **editable Overleaf sources** are now in the repository:
+1. Install the Arduino IDE and ESP32 board platform.
+2. Install the **Blynk**, **ESP32Servo**, and **hd44780** libraries.
+3. Open [`firmware/Pastillero_Blynk.ino`](firmware/Pastillero_Blynk.ino).
+4. Insert your **own** Wi-Fi credentials and Blynk authentication token into a private local copy. Never commit actual credentials.
+5. Configure the Blynk datastreams and `recordatorio_pastilla` event following [the setup guide](docs/BLYNK_SETUP.md).
+6. Check pin assignments, servo supply capacity and common ground using the [hardware guide](docs/HARDWARE.md). Start with empty gates, then inert test objects.
 
-- [Latest IEEE report — LaTeX](docs/IEEE_Report.tex): 11-page report with four-page main body, grouped evidence figures, flowchart, full firmware appendix, and a $54.14 component-cost table immediately below the hardware-parameter table.
-- [Latest Smart Pill Dispenser Datasheet — LaTeX](docs/Smart_Pill_Dispenser_Final_Datasheet_Revised.tex): revised two-page datasheet including the same estimated component-cost subtotal.
-- [Readable datasheet summary](docs/TECHNICAL_DATASHEET.md) and [official deliverables information](docs/OFFICIAL_DELIVERABLES.md).
-- [Final presentation documentation](docs/OFFICIAL_DELIVERABLES.md): the slides remain unchanged.
+The Arduino simulation is a separate proof of concept: it does not send a real phone notification or implement the ESP32's Blynk scheduling. The physical firmware uses **NTP**, not a DS3231 module. Compatibility with an installed ESP32 board-core version should be confirmed when compiling.
 
-**PDF upload status:** The exact PDFs matching these revisions have not yet been committed to GitHub. Use the GitHub file-upload interface to add `docs/Pastillero_IEEE_Costos_Debajo_Tabla_III.pdf` and `docs/Smart_Pill_Dispenser_Final_Datasheet_With_Costs.pdf`. The previous report PDF `Microprocessor_Final_Proyect-3.pdf` is an earlier version.
+## Documentation and limitations
 
-The seven original photographs/screenshots are inventoried in [images/README.md](images/README.md); binary image uploads are also pending.
+- **IEEE report:** Four-page technical body followed by diagrams, hardware parameters, and firmware appendices.
+- **Datasheet:** ESP32 pinout, Blynk configuration, operational states and a **$54.14 reference subtotal** for listed electronic components (not an actual purchase total).
+- **Evidence:** Nine project images are already stored in [`images/`](images/). The compiled PDF deliverables and demo MP4 are pending upload.
+- **Validation:** The presentation reports release of aluminum test pieces after mechanical adjustments. The repository does not provide repeated-trial accuracy rates, jam statistics, or measured notification latency.
 
-## Tinkercad preliminary simulation
+**This is an engineering prototype, not a certified medical device. It is not suitable for unsupervised medication administration.**
 
-- [Open the original Arduino Uno simulation in Tinkercad](https://www.tinkercad.com/things/8TVlpYnye2H-microprocessor-proyect)
-- [View the complete Arduino Uno source](simulation/Smart_Pill_Dispenser_Tinkercad_UNO.ino)
-- [Simulation instructions and wiring](simulation/README.md)
+---
 
-This preliminary circuit uses an Arduino Uno, an I²C LCD, three servos, LEDs, a buzzer, and **ACK / TEST / DISPLAY MENU** controls. The 30-, 60-, and 90-second events are for simulation. Its Serial Monitor "phone notification" is **simulated only**; the final ESP32 firmware implements Blynk IoT notifications.
-
-## Physical prototype demonstration
-
-- [Demonstration details](demo/README.md) — 17-second recording of the real ESP32 prototype changing from standby to preparation, ready for collection, and back to standby.
-- Suggested video filename: `demo/Smart_Pill_Dispenser_Prototype_Demonstration.mp4`.
-- **Video upload pending:** The renamed MP4 is prepared separately and must still be uploaded to the GitHub `demo/` folder.
-
-## Running the ESP32 firmware
-
-1. Install Arduino IDE and the ESP32 board package.
-2. Install libraries: **Blynk**, **ESP32Servo**, **hd44780** (including I2Cexp).
-3. Open `firmware/Pastillero_Blynk.ino`.
-4. In your **local copy only**, replace `YOUR_WIFI_SSID`, `YOUR_WIFI_PASSWORD`, and `YOUR_BLYNK_AUTH_TOKEN`. Never commit active credentials.
-5. Use the connected Blynk template with ID `TMPL2vssFoUW8`, and configure the required virtual datastreams and notification event.
-6. Verify servo power, common ground, I2C logic voltage, and wiring before powering motors. Test initially with no pills.
-7. Read `docs/BLYNK_SETUP.md` and `docs/HARDWARE.md` for mappings.
-
-**Firmware compatibility note:** The uploaded sketch uses `ledcAttachChannel(...)`, which is associated with newer ESP32 Arduino core versions; check installed core/library versions if compilation fails.
-
-## Academic documentation
-
-- The complete IEEE source (including the firmware appendix and documented flowchart) is in `docs/IEEE_Report.tex`.
-- The report uses image filenames under `images/` or the Overleaf project root; image assets must be added separately.
-- The physical version uses **NTP**, not a separate DS3231 RTC.
-
-## Credits
-
-Miguel A. De Jesus-Rosa · Jordi A. Farre Sabillon  
-Microprocessors — Prof. Daniel Ernesto Mera, Universidad Ana G. Méndez, Gurabo Campus.
+**Project authors:** Miguel A. De Jesus-Rosa · Jordi A. Farre Sabillon  
+**Course:** Microprocessors · **Professor:** Daniel Ernesto Mera  
+**Institution:** Universidad Ana G. Méndez, Gurabo Campus
