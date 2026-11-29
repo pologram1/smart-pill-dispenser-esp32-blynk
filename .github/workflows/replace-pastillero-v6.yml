@@ -1,0 +1,38 @@
+name: Publish updated Pastillero Report PDF
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/replace-pastillero-v6.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Replace old report with user's exact new PDF
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(find .github/pastillero-v6-transfer -type f -name 'part_*.b64' | wc -l)" -eq 6
+          cat .github/pastillero-v6-transfer/part_*.b64 | base64 --decode > docs/PastilleroReport.pdf
+          test "$(stat -c%s docs/PastilleroReport.pdf)" -eq 1838260
+          echo '0fd25cbfdf4f7ae402cabfc6cd4031f1ea17c83667183fa392e0dca286dc64e4  docs/PastilleroReport.pdf' | sha256sum --check -
+          test "$(head -c 4 docs/PastilleroReport.pdf)" = '%PDF'
+      - name: Commit final PDF and remove transfer files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/PastilleroReport.pdf
+          git rm -r .github/pastillero-v6-transfer
+          git rm -f .github/workflows/replace-pastillero-v6.yml
+          git commit -m 'Update PastilleroReport.pdf to latest supplied version'
+          git push
