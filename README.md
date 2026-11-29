@@ -26,7 +26,7 @@ The recording shows the assembled dispenser moving from standby to preparation, 
 
 The finished submission PDFs are available directly in the `docs/` folder:
 
-- **[Final IEEE Report (PDF)](docs/Pastillero_IEEE_Costos_Debajo_Tabla_III.pdf)** — 11 pages, including the four-page technical report and appendices.
+- **[Final IEEE Report (PDF)](docs/PastilleroReport.pdf)** — 11 pages, including the four-page technical report, vertically stacked figures, and appendices.
 - **[Final Technical Datasheet (PDF)](docs/Smart_Pill_Dispenser_Final_Datasheet_With_Costs.pdf)** — 2 pages, including the component-cost table.
 
 Additional engineering information: [ESP32 wiring](docs/HARDWARE.md) · [Blynk setup](docs/BLYNK_SETUP.md) · [Testing and validation](docs/TESTING.md).
