@@ -1,5 +1,5 @@
 \documentclass[10pt,letterpaper]{article}
-\usepackage[margin=0.64in,headheight=16pt,footskip=20pt]{geometry}
+\usepackage[top=0.56in,bottom=0.52in,left=0.61in,right=0.61in,headheight=14pt,footskip=17pt]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern,microtype,graphicx,booktabs,tabularx,array,xcolor,enumitem,fancyhdr,hyperref}
@@ -11,17 +11,17 @@
 \definecolor{pale}{HTML}{F0F6F6}
 \hypersetup{colorlinks=true,urlcolor=teal,linkcolor=navy}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{3.2pt}
+\setlength{\parskip}{2pt}
 \setlist[itemize]{leftmargin=1.15em,itemsep=1pt,topsep=1pt,parsep=0pt}
 \pagestyle{fancy}\fancyhf{}
 \lhead{\footnotesize\color{muted}\textbf{SMART PILL DISPENSER} \; / \; TECHNICAL DATASHEET}
 \rhead{\footnotesize\color{muted}Final prototype \; | \; Nov. 2026}
 \cfoot{\footnotesize\color{muted}Microprocessors Final Project \qquad \thepage\ / 2}
 \renewcommand{\headrulewidth}{0.35pt}
-\newcommand{\sect}[1]{\par\vspace{5pt}\noindent{\large\bfseries\color{navy}#1}\par\vspace{1pt}\noindent{\color{teal}\rule{\linewidth}{0.6pt}}\par\vspace{2pt}\noindent}
+\newcommand{\sect}[1]{\par\vspace{3pt}\noindent{\large\bfseries\color{navy}#1}\par\vspace{1pt}\noindent{\color{teal}\rule{\linewidth}{0.6pt}}\par\vspace{1pt}\noindent}
 \newcommand{\subsect}[1]{\vspace{3pt}\noindent{\bfseries\color{teal}#1}\par\vspace{2pt}}
 \newcommand{\imgornote}[3]{\IfFileExists{#1}{\includegraphics[width=\linewidth,height=#2,keepaspectratio]{#1}}{\fcolorbox{linegray}{pale}{\parbox[c][#2][c]{0.92\linewidth}{\centering\footnotesize #3}}}}
-\newcommand{\tighttable}{\renewcommand{\arraystretch}{1.17}\small}
+\newcommand{\tighttable}{\renewcommand{\arraystretch}{1.05}\small}
 \begin{document}
 \vspace*{-7pt}
 {\fontsize{23}{25}\selectfont\bfseries\color{navy}Smart Pill Dispenser}\par
@@ -33,11 +33,11 @@
 This system has \textbf{three separate reservoirs}, intended for distinct pill types A, B, and C. Through Blynk, the user selects the \textbf{weekday, Morning/Afternoon/Night shift, exact time, and requested cycles (0--3) for each reservoir}. At the programmed time, the ESP32 actuates the corresponding servo gates sequentially. The common tray collects the released objects; the LCD, LEDs, buzzer, and Blynk Event report status. \textbf{One commanded gate cycle does not itself verify one pill.}
 \par\vspace{4pt}\noindent
 \begin{minipage}[t]{0.54\linewidth}
-\vspace{0pt}\centering\imgornote{physical_prototype2.png}{1.64in}{Assembled prototype photograph}\\[-2pt]
+\vspace{0pt}\centering\imgornote{physical_prototype2.png}{1.31in}{Assembled prototype photograph}\\[-2pt]
 {\scriptsize\color{muted}Assembled 3D-printed housing, LCD and electronics}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.19\linewidth}
-\vspace{0pt}\centering\imgornote{blynk_interface.png}{1.64in}{Blynk screen}\\[-2pt]
+\vspace{0pt}\centering\imgornote{blynk_interface.png}{1.31in}{Blynk screen}\\[-2pt]
 {\scriptsize\color{muted}Blynk schedule editor}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.24\linewidth}
@@ -66,9 +66,25 @@ Power topology & ESP32 board supply plus a suitably rated regulated servo supply
 \vspace{2pt}
 \noindent\textbf{Example (illustrative):} Thursday / Afternoon / 21:39; type A = 2 cycles, type B = 1 cycle, type C = 3 cycles. These are requested commands, not recorded physical item counts.
 
+\sect{4. Estimated component costs}
+{\fontsize{8.5}{9.5}\selectfont
+\renewcommand{\arraystretch}{1.03}
+\begin{tabularx}{\linewidth}{@{}Xr@{\hspace{15pt}}Xr@{}}
+\toprule
+\textbf{Part (quantity)} & \textbf{Price} & \textbf{Part (quantity)} & \textbf{Price}\\\midrule
+ESP32 board (1) & \$15.00 & Servo motors (3-pack) & \$10.99\\
+LCD 16$\times$2 I$^2$C (1) & \$8.50 & Breadboard + jumpers (set) & \$9.95\\
+Piezo buzzer (1) & \$1.50 & LEDs (25-pack) & \$4.95\\
+220 $\Omega$ resistors (25-pack) & \$0.75 & Pushbuttons (10-pack) & \$2.50\\\midrule
+\multicolumn{3}{r}{\textbf{Total for listed parts}} & \textbf{\$54.14}\\\bottomrule
+\end{tabularx}
+}\par\vspace{-1pt}
+{\fontsize{7.6}{9}\selectfont\color{muted}Estimated prices for listed packs; enclosure printing, power supply, shipping, and taxes are not included.}\par
+
+\par\vspace{2pt}
 \newpage
 \vspace*{-6pt}
-\sect{4. Physical ESP32 connections}
+\sect{5. Physical ESP32 connections}
 \tighttable
 \begin{tabularx}{\linewidth}{@{}p{0.31\linewidth}p{0.19\linewidth}X@{}}\toprule
 \textbf{Peripheral} & \textbf{GPIO} & \textbf{Function}\\\midrule
@@ -79,7 +95,7 @@ Physical ACK button & 32 & Active-low, \texttt{INPUT\_PULLUP}; collection/tray-c
 LCD SDA / SCL & 21 / 22 & I$^2$C interface to 16$\times$2 display\\\bottomrule
 \end{tabularx}
 \normalsize
-\sect{5. Blynk datastream register}
+\sect{6. Blynk datastream register}
 \tighttable
 \begin{tabularx}{\linewidth}{@{}p{0.14\linewidth}p{0.29\linewidth}X@{}}\toprule
 \textbf{Virtual pin} & \textbf{Field} & \textbf{ESP32 software function}\\\midrule
@@ -94,27 +110,27 @@ V12 & Repeat & Allowed after interrupted sequence and physical tray-clearance co
 \end{tabularx}
 \normalsize
 \noindent\small\textbf{Mobile event:} \texttt{recordatorio\_pastilla}. In the provided firmware, \texttt{Blynk.logEvent()} requests a push event once a batch reaches \textit{ready} and cloud connectivity exists. A received phone notification is documented; delivery latency and reliability are not measured.\normalsize
-\sect{6. Control states and recovery}
+\sect{7. Control states and recovery}
 \small
 \begin{itemize}
 \item \textbf{Waiting (ESPERA):} Monitor stored routine slots after clock synchronization.
 \item \textbf{Dispensing (SIRVIENDO):} Run requested servo cycles in sequence.
 \item \textbf{Ready (LISTO):} Show status, activate green indicator/buzzer and request Blynk alert.
-\item \textbf{Interrupted (INTERRUMPIDO):} Request tray clearance; physical confirmation permits a guarded remote repeat (\texttt{PUEDE\_REPETIR}).
+\item \textbf{Interrupted (INTERRUMPIDO):} Confirm tray clearance before guarded repeat (\texttt{PUEDE\_REPETIR}).
 \item \textbf{Memory fault (ERROR\_MEMORIA):} Block dispensing when execution records are invalid.
 \end{itemize}
 \normalsize
-\sect{7. Mechanical enclosure}
+\sect{8. Mechanical enclosure}
 \begin{minipage}[t]{0.49\linewidth}
-\centering\imgornote{cad_top.png}{1.18in}{Top CAD view}\\[-1pt]
+\centering\imgornote{cad_top.png}{0.98in}{Top CAD view}\\[-1pt]
 {\scriptsize\color{muted}Top-view CAD: three independent reservoirs}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.49\linewidth}
-\centering\imgornote{cad_front.png}{1.18in}{Front CAD view}\\[-1pt]
+\centering\imgornote{cad_front.png}{0.98in}{Front CAD view}\\[-1pt]
 {\scriptsize\color{muted}Front-view CAD: gates and common collection tray}
 \end{minipage}
 \par
-\sect{8. Verification and use limits}
+\sect{9. Verification and use limits}
 \small The final presentation reports mechanical adjustments followed by successful demonstrations using aluminum pill substitutes. The supplied report does \textbf{not} provide a numerical repeatability study or independent pill counting. Before any expanded use, verify electrical levels, servo-current capacity, actual item counts, obstruction behavior, schedule persistence, power/network interruption, and notification response with inert objects. The current design does not detect or verify ingestion and is \textbf{not a certified medical device}.\normalsize
 \vspace{3pt}
 \noindent\footnotesize\textbf{Documentation:} \href{https://github.com/pologram1/smart-pill-dispenser-esp32-blynk}{github.com/pologram1/smart-pill-dispenser-esp32-blynk} \quad
