@@ -65,6 +65,12 @@ The seven original photographs/screenshots are inventoried in [images/README.md]
 
 This preliminary circuit uses an Arduino Uno, an I²C LCD, three servos, LEDs, a buzzer, and **ACK / TEST / DISPLAY MENU** controls. The 30-, 60-, and 90-second events are for simulation. Its Serial Monitor "phone notification" is **simulated only**; the final ESP32 firmware implements Blynk IoT notifications.
 
+## Physical prototype demonstration
+
+- [Demonstration details](demo/README.md) — 17-second recording of the real ESP32 prototype changing from standby to preparation, ready for collection, and back to standby.
+- Suggested video filename: `demo/Smart_Pill_Dispenser_Prototype_Demonstration.mp4`.
+- **Video upload pending:** The renamed MP4 is prepared separately and must still be uploaded to the GitHub `demo/` folder.
+
 ## Running the ESP32 firmware
 
 1. Install Arduino IDE and the ESP32 board package.
