@@ -33,6 +33,22 @@ This system has three separate reservoirs, intended for distinct pill types A, B
 
 **Example only:** Thursday Afternoon at 21:39 with A = 2, B = 1 and C = 3 requested cycles. This example is not a measured drop-count test.
 
+## Estimated component costs
+
+| Component | Estimated price |
+|---|---:|
+| ESP32 board (1) | $15.00 |
+| Servo motors (3-pack) | $10.99 |
+| I²C LCD 16×2 (1) | $8.50 |
+| Breadboard and jumper wires (set) | $9.95 |
+| Piezo buzzer (1) | $1.50 |
+| LEDs (25-pack) | $4.95 |
+| 220 Ω resistors (25-pack) | $0.75 |
+| Pushbuttons (10-pack) | $2.50 |
+| **Total for listed parts** | **$54.14** |
+
+*Reference estimate only, excluding enclosure printing, power supply, shipping and taxes.*
+
 ## ESP32 wiring
 
 | Component | GPIO |
