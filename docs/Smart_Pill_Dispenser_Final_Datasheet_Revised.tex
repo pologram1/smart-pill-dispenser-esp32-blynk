@@ -1,0 +1,122 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.64in,headheight=16pt,footskip=20pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,graphicx,booktabs,tabularx,array,xcolor,enumitem,fancyhdr,hyperref}
+\graphicspath{{images/}{./}}
+\definecolor{navy}{HTML}{18364B}
+\definecolor{teal}{HTML}{087B74}
+\definecolor{muted}{HTML}{556978}
+\definecolor{linegray}{HTML}{D9E3E8}
+\definecolor{pale}{HTML}{F0F6F6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=navy}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3.2pt}
+\setlist[itemize]{leftmargin=1.15em,itemsep=1pt,topsep=1pt,parsep=0pt}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\footnotesize\color{muted}\textbf{SMART PILL DISPENSER} \; / \; TECHNICAL DATASHEET}
+\rhead{\footnotesize\color{muted}Final prototype \; | \; Nov. 2026}
+\cfoot{\footnotesize\color{muted}Microprocessors Final Project \qquad \thepage\ / 2}
+\renewcommand{\headrulewidth}{0.35pt}
+\newcommand{\sect}[1]{\par\vspace{5pt}\noindent{\large\bfseries\color{navy}#1}\par\vspace{1pt}\noindent{\color{teal}\rule{\linewidth}{0.6pt}}\par\vspace{2pt}\noindent}
+\newcommand{\subsect}[1]{\vspace{3pt}\noindent{\bfseries\color{teal}#1}\par\vspace{2pt}}
+\newcommand{\imgornote}[3]{\IfFileExists{#1}{\includegraphics[width=\linewidth,height=#2,keepaspectratio]{#1}}{\fcolorbox{linegray}{pale}{\parbox[c][#2][c]{0.92\linewidth}{\centering\footnotesize #3}}}}
+\newcommand{\tighttable}{\renewcommand{\arraystretch}{1.17}\small}
+\begin{document}
+\vspace*{-7pt}
+{\fontsize{23}{25}\selectfont\bfseries\color{navy}Smart Pill Dispenser}\par
+{\fontsize{11}{13}\selectfont\color{teal}ESP32-WROOM-DA + Blynk IoT \; | \; Three-compartment scheduled dispenser}\par
+{\footnotesize\color{muted}Miguel A. De Jesus-Rosa and Jordi A. Farre Sabillon \; | \; Universidad Ana G. M\'endez, Gurabo Campus}\par
+\vspace{4pt}
+\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\small\textbf{Development status.} The ESP32-controlled, 3D-printed prototype has been assembled; its LCD and local indicator are shown powered, and a Blynk medication-ready notification was received on a phone. The final presentation reports dispensing tests with aluminum pill substitutes after mechanical adjustments. Repeatable item-count accuracy, jam rates, and outage recovery have not been quantitatively characterized.}}
+\sect{1. Device overview}
+This system has \textbf{three separate reservoirs}, intended for distinct pill types A, B, and C. Through Blynk, the user selects the \textbf{weekday, Morning/Afternoon/Night shift, exact time, and requested cycles (0--3) for each reservoir}. At the programmed time, the ESP32 actuates the corresponding servo gates sequentially. The common tray collects the released objects; the LCD, LEDs, buzzer, and Blynk Event report status. \textbf{One commanded gate cycle does not itself verify one pill.}
+\par\vspace{4pt}\noindent
+\begin{minipage}[t]{0.54\linewidth}
+\vspace{0pt}\centering\imgornote{physical_prototype2.png}{1.64in}{Assembled prototype photograph}\\[-2pt]
+{\scriptsize\color{muted}Assembled 3D-printed housing, LCD and electronics}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.19\linewidth}
+\vspace{0pt}\centering\imgornote{blynk_interface.png}{1.64in}{Blynk screen}\\[-2pt]
+{\scriptsize\color{muted}Blynk schedule editor}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.24\linewidth}
+\vspace{0pt}\centering\imgornote{blynk_notification.png}{0.88in}{Phone notification}\par\vspace{4pt}
+{\scriptsize\color{muted}Received Blynk notification: Friday Afternoon batch ready}
+\end{minipage}
+\par
+\sect{2. Technical characteristics}
+\tighttable
+\begin{tabularx}{\linewidth}{@{}p{0.29\linewidth}X@{}}\toprule
+\textbf{Parameter} & \textbf{Implemented configuration / documented scope}\\\midrule
+Microcontroller & ESP32-WROOM-DA board; Wi-Fi and 3.3-V GPIO logic\\
+Compartments & 3 distinct reservoirs; shared collection tray\\
+Scheduled routines & 21 slots: 7 weekdays $\times$ 3 shifts; hour/minute selection\\
+Quantity input & 0--3 requested servo cycles per compartment per scheduled routine\\
+Time source & Network Time Protocol (NTP); Puerto Rico AST (UTC$-$4)\\
+Servo action & 0$^\circ$ closed, 90$^\circ$ open; 1500 ms commanded open, 700 ms post-close pause\\
+On-device interface & 16$\times$2 I$^2$C LCD, red/yellow/green LEDs, PWM buzzer, physical ACK button\\
+Data retention & ESP32 Preferences nonvolatile storage (saved routines and execution record)\\
+Mobile interface & Blynk IoT template \texttt{Pastillero}; scheduling, status, save, conditional repeat and alerts\\
+Power topology & ESP32 board supply plus a suitably rated regulated servo supply; shared ground\\\bottomrule
+\end{tabularx}
+\normalsize
+\sect{3. Scheduled operating sequence}
+\small\textbf{Choose weekday and shift} $\rightarrow$ \textbf{Set time and three quantities} $\rightarrow$ \textbf{Save routine in memory} $\rightarrow$ \textbf{Wait for NTP time match} $\rightarrow$ \textbf{Actuate selected servo gates} $\rightarrow$ \textbf{Signal tray ready} $\rightarrow$ \textbf{Physical confirmation}.\normalsize
+\vspace{2pt}
+\noindent\textbf{Example (illustrative):} Thursday / Afternoon / 21:39; type A = 2 cycles, type B = 1 cycle, type C = 3 cycles. These are requested commands, not recorded physical item counts.
+
+\newpage
+\vspace*{-6pt}
+\sect{4. Physical ESP32 connections}
+\tighttable
+\begin{tabularx}{\linewidth}{@{}p{0.31\linewidth}p{0.19\linewidth}X@{}}\toprule
+\textbf{Peripheral} & \textbf{GPIO} & \textbf{Function}\\\midrule
+Servo 1 / 2 / 3 & 25 / 26 / 27 & Individual compartment gates; 50-Hz servo control\\
+Red / yellow / green LED & 16 / 17 / 18 & Waiting or fault / dispensing or interrupted / tray ready\\
+PWM buzzer & 13 & Local audio alert; LEDC channel 15 in supplied firmware\\
+Physical ACK button & 32 & Active-low, \texttt{INPUT\_PULLUP}; collection/tray-clearance confirmation\\
+LCD SDA / SCL & 21 / 22 & I$^2$C interface to 16$\times$2 display\\\bottomrule
+\end{tabularx}
+\normalsize
+\sect{5. Blynk datastream register}
+\tighttable
+\begin{tabularx}{\linewidth}{@{}p{0.14\linewidth}p{0.29\linewidth}X@{}}\toprule
+\textbf{Virtual pin} & \textbf{Field} & \textbf{ESP32 software function}\\\midrule
+V0 & Test & Short buzzer test while waiting\\
+V1 & Status & Current device-state text\\
+V3 & Editor feedback & Saved routine details and errors\\
+V5 / V6 & Weekday / shift & Monday--Sunday / Morning, Afternoon, Night\\
+V7 & Time & Seconds since midnight, minute resolution\\
+V8 / V9 / V10 & Quantity 1 / 2 / 3 & Requested cycle count, 0--3 each\\
+V11 & Save & Validate and persist a selected routine\\
+V12 & Repeat & Allowed after interrupted sequence and physical tray-clearance confirmation\\\bottomrule
+\end{tabularx}
+\normalsize
+\noindent\small\textbf{Mobile event:} \texttt{recordatorio\_pastilla}. In the provided firmware, \texttt{Blynk.logEvent()} requests a push event once a batch reaches \textit{ready} and cloud connectivity exists. A received phone notification is documented; delivery latency and reliability are not measured.\normalsize
+\sect{6. Control states and recovery}
+\small
+\begin{itemize}
+\item \textbf{Waiting (ESPERA):} Monitor stored routine slots after clock synchronization.
+\item \textbf{Dispensing (SIRVIENDO):} Run requested servo cycles in sequence.
+\item \textbf{Ready (LISTO):} Show status, activate green indicator/buzzer and request Blynk alert.
+\item \textbf{Interrupted (INTERRUMPIDO):} Request tray clearance; physical confirmation permits a guarded remote repeat (\texttt{PUEDE\_REPETIR}).
+\item \textbf{Memory fault (ERROR\_MEMORIA):} Block dispensing when execution records are invalid.
+\end{itemize}
+\normalsize
+\sect{7. Mechanical enclosure}
+\begin{minipage}[t]{0.49\linewidth}
+\centering\imgornote{cad_top.png}{1.18in}{Top CAD view}\\[-1pt]
+{\scriptsize\color{muted}Top-view CAD: three independent reservoirs}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}
+\centering\imgornote{cad_front.png}{1.18in}{Front CAD view}\\[-1pt]
+{\scriptsize\color{muted}Front-view CAD: gates and common collection tray}
+\end{minipage}
+\par
+\sect{8. Verification and use limits}
+\small The final presentation reports mechanical adjustments followed by successful demonstrations using aluminum pill substitutes. The supplied report does \textbf{not} provide a numerical repeatability study or independent pill counting. Before any expanded use, verify electrical levels, servo-current capacity, actual item counts, obstruction behavior, schedule persistence, power/network interruption, and notification response with inert objects. The current design does not detect or verify ingestion and is \textbf{not a certified medical device}.\normalsize
+\vspace{3pt}
+\noindent\footnotesize\textbf{Documentation:} \href{https://github.com/pologram1/smart-pill-dispenser-esp32-blynk}{github.com/pologram1/smart-pill-dispenser-esp32-blynk} \quad
+\textbf{References:} \href{https://docs.blynk.io/}{Blynk IoT}, \href{https://docs.espressif.com/projects/arduino-esp32/en/latest/}{Arduino-ESP32}, \href{https://www.tinkercad.com/circuits}{Tinkercad Circuits}.
+\end{document}
