@@ -82,25 +82,28 @@ The electronic circuit assigns one servo signal to each gate; LCD status is comm
 \photo{cad_front.png}{Front view of the proposed three-reservoir body and shared collection tray (CAD rendering, not a physical photograph).}{cadfront}{1.32in}
 \photo{cad_top.png}{Top-view CAD layout showing separate reservoirs and the collection area.}{cadtop}{1.22in}
 Each reservoir is associated with a servo-driven opening. The firmware sets a $90^\circ$ open position for 1500~ms, followed by a $0^\circ$ closed position and a 700~ms pause. The CAD model was subsequently fabricated as a 3D-printed housing. Photographs document the enclosure and powered display, but physical item-count accuracy remains to be measured.
-\section{Component Cost Estimate}
-Table~\ref{tab:cost} gives illustrative U.S. retail prices for comparable electronic parts, checked in November 2026. They are \emph{not} the team's receipts or verified spending. Quotes are for the listed packs, not per component. Supplier links are recorded in Appendix~\ref{app:costsources}.
-\begin{table}[!t]\centering
-\caption{Illustrative Electronic Parts Cost (USD)}\label{tab:cost}
+\section{Component Cost}
+\begin{table}[!t]
+\centering
+\caption{Estimated Component Costs (USD)}\label{tab:cost}
 \footnotesize
-\begin{tabular}{@{}p{.65\columnwidth}r@{}}\toprule
-Retail comparator / quantity & Price \\\midrule
-ESP32-DevKitC-DA board, 1 & \$15.00\\
-9 g micro servos, 3-pack & \$10.99\\
-16$\times$2 I\textsuperscript{2}C LCD, 1 & \$8.50\\
-Breadboard and jumper-wire bundle, 1 & \$9.95\\
-Piezo buzzer, 1 & \$1.50\\
-Mixed-color 5 mm LEDs, 25-pack & \$4.95\\
-220 $\Omega$ resistors, 25-pack & \$0.75\\
-Tactile switches, 10-pack & \$2.50\\\midrule
-\textbf{Quoted-items subtotal} & \textbf{\$54.14}\\\bottomrule
+\begin{tabular}{@{}p{.66\columnwidth}r@{}}
+\toprule
+\textbf{Component} & \textbf{Price}\\
+\midrule
+ESP32-DevKitC-DA board (1) & \$15.00\\
+Micro servomotors (3-pack) & \$10.99\\
+16$\times$2 I\textsuperscript{2}C LCD (1) & \$8.50\\
+Breadboard and jumper wires (1 set) & \$9.95\\
+Piezo buzzer (1) & \$1.50\\
+LEDs (25-pack) & \$4.95\\
+220 $\Omega$ resistors (25-pack) & \$0.75\\
+Pushbuttons (10-pack) & \$2.50\\
+\midrule
+\textbf{Total for listed parts} & \textbf{\$54.14}\\
+\bottomrule
 \end{tabular}
 \end{table}
-The subtotal excludes the printed enclosure (filament usage not recorded), electrical power supply, shipping, taxes, and any additional mechanical hardware. It is \emph{not} a total project cost.
 
 \section{Blynk Configuration and Operating Method}
 \subsection{Mobile scheduling}
@@ -251,21 +254,6 @@ Notification event & \texttt{recordatorio\_pastilla}\\
 \subsection{What the supplied images establish}
 The installed LCD photograph shows the display illuminated and showing the waiting message. The notification screenshot shows that Blynk delivered a \emph{Friday Afternoon} message stating that a batch was ready to collect. The Blynk dashboard screenshot demonstrates an editable Thursday Afternoon setting (21:39 and quantities 3,3,3). These are separate observations and should not be interpreted as a single measured end-to-end dispensing experiment.
 
-
-\section{Retail Price Quote Sources}\label{app:costsources}
-The following websites were checked in November 2026 for comparable products used in Table~\ref{tab:cost}. Prices are examples, not proof of purchase. Availability, Puerto Rico shipping, and taxes may differ.
-{\footnotesize
-\begin{itemize}
-\item ESP32-DevKitC-DA board, \$15.00: Mouser. \url{https://www.mouser.com/en/ProductDetail/Espressif-Systems/ESP32-DevKitC-DA}
-\item Three 9 g servos, \$10.99: Micro Center, Inland Blue 9G Servo 3-Pack. \url{https://www.microcenter.com/search/search_results.aspx?fq=Subcategory:Servo,Brand:Inland}
-\item 16$\times$2 I\textsuperscript{2}C LCD, \$8.50: SurplusGizmos. \url{https://www.surplusgizmos.com/LCD-16x2-LCD-Display-w-i2C-Serial-Board_p_3376.html}
-\item Breadboard and 78 jumper wires, \$9.95: Adafruit product 3314. \url{https://www.adafruit.com/product/3314}
-\item Piezo buzzer, \$1.50: Adafruit product 160. \url{https://www.adafruit.com/product/160}
-\item Assorted LEDs (25-pack), \$4.95: Adafruit product 4203. \url{https://www.adafruit.com/product/4203}
-\item 220 $\Omega$ resistors (25-pack), \$0.75: Adafruit product 2780. \url{https://www.adafruit.com/product/2780}
-\item Tactile switches (10-pack), \$2.50: Adafruit product 1119. \url{https://www.adafruit.com/product/1119}
-\end{itemize}
-}
 
 \section{Full ESP32/Blynk Firmware}
 The listing below preserves the supplied firmware logic, including the 21 weekly routines, Blynk datastreams, persistent records, NTP scheduling, three servo gates and the \texttt{recordatorio\_pastilla} event. The authentication token and Wi-Fi credentials have been redacted. The listing documents source code, not physical testing results.
