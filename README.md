@@ -57,6 +57,14 @@ The most recent **editable Overleaf sources** are now in the repository:
 
 The seven original photographs/screenshots are inventoried in [images/README.md](images/README.md); binary image uploads are also pending.
 
+## Tinkercad preliminary simulation
+
+- [Open the original Arduino Uno simulation in Tinkercad](https://www.tinkercad.com/things/8TVlpYnye2H-microprocessor-proyect)
+- [View the complete Arduino Uno source](simulation/Smart_Pill_Dispenser_Tinkercad_UNO.ino)
+- [Simulation instructions and wiring](simulation/README.md)
+
+This preliminary circuit uses an Arduino Uno, an I²C LCD, three servos, LEDs, a buzzer, and **ACK / TEST / DISPLAY MENU** controls. The 30-, 60-, and 90-second events are for simulation. Its Serial Monitor "phone notification" is **simulated only**; the final ESP32 firmware implements Blynk IoT notifications.
+
 ## Running the ESP32 firmware
 
 1. Install Arduino IDE and the ESP32 board package.
