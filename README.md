@@ -55,6 +55,12 @@ The source files have been reviewed. **The PDF binaries have not yet been attach
 
 The presentation describes tests with aluminum pill substitutes and reports that adjusted mechanics delivered programmed quantities. No per-trial quantitative measurements are included in these PDFs; engineering validation should continue to distinguish reported demonstrations from measured release reliability.
 
+## Final technical datasheet
+
+- [Final revised datasheet LaTeX source](docs/Smart_Pill_Dispenser_Final_Datasheet_Revised.tex) — **added to GitHub**
+- The matching two-page PDF (`docs/Smart_Pill_Dispenser_Final_Datasheet_Revised.pdf`) is prepared for upload, but not yet committed.
+- See [image assets](images/README.md) for the seven original screenshots and photographs prepared for upload. GitHub currently contains their inventory, not the image files.
+
 ## Running the ESP32 firmware
 
 1. Install Arduino IDE and the ESP32 board package.
