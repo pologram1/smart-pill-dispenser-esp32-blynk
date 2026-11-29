@@ -12,7 +12,11 @@ Microprocessors Final Project · Universidad Ana G. Méndez, Gurabo Campus
 
 ## Watch the prototype in operation
 
-**[▶ Watch the 17-second physical prototype demonstration](demo/Smart_Pill_Dispenser_Prototype_Demonstration.mp4)**
+**[▶ Play the original prototype demonstration — RAW MP4](https://raw.githubusercontent.com/pologram1/smart-pill-dispenser-esp32-blynk/main/demo/Smart_Pill_Dispenser_Prototype_Demonstration.mp4)**
+
+[![Watch the original physical prototype demonstration](images/physical_prototype2.png)](https://raw.githubusercontent.com/pologram1/smart-pill-dispenser-esp32-blynk/main/demo/Smart_Pill_Dispenser_Prototype_Demonstration.mp4)
+
+Use the direct link above to play the video without GitHub's file-preview screen. If your browser downloads the file instead, open the downloaded MP4 to watch it.
 
 The original video shows the assembled dispenser moving from standby to preparation, showing the ready-for-collection message, and returning to standby. It does not establish a measured number of pills released.
 
