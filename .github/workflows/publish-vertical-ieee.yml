@@ -41,7 +41,7 @@ jobs:
           test "$(pdfinfo "$pdf" | awk '/^Pages:/ {print $2}')" -le 13
           test "$(pdfimages -list "$pdf" | awk 'NR>2 && $3=="image" {count++} END {print count+0}')" -ge 9
           pdftotext -f 5 -l 5 "$pdf" "$RUNNER_TEMP/ieee-page5.txt"
-          grep -Eqi '^A ?PPENDIX A
+          grep -qi 'PPENDIX A' "$RUNNER_TEMP/ieee-page5.txt"
           cp "$pdf" docs/PastilleroReport.pdf
       - name: Commit only the finished PDF and discard temporary source
         shell: bash
