@@ -40,7 +40,21 @@ jobs:
           test "$(pdfinfo "$pdf" | awk '/^Pages:/ {print $2}')" -ge 11
           test "$(pdfinfo "$pdf" | awk '/^Pages:/ {print $2}')" -le 13
           test "$(pdfimages -list "$pdf" | awk 'NR>2 && $3=="image" {count++} END {print count+0}')" -ge 9
-          pdftotext -f 5 -l 5 "$pdf" - | grep -qi 'APPENDIX A'
+          pdftotext -f 5 -l 5 "$pdf" "$RUNNER_TEMP/ieee-page5.txt"
+          grep -Eqi '^A ?PPENDIX A
+          cp "$pdf" docs/PastilleroReport.pdf
+      - name: Commit only the finished PDF and discard temporary source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/PastilleroReport.pdf
+          git rm -r ._vertical_ieee_build
+          git rm -f .github/workflows/publish-vertical-ieee.yml
+          git commit -m 'Update IEEE PDF with vertically stacked figures'
+          git push
+ "$RUNNER_TEMP/ieee-page5.txt"
           cp "$pdf" docs/PastilleroReport.pdf
       - name: Commit only the finished PDF and discard temporary source
         shell: bash
