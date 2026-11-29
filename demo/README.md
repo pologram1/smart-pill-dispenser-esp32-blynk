@@ -1,10 +1,8 @@
 # Physical Prototype Demonstration
 
-**[▶ Play original demonstration — RAW MP4](https://raw.githubusercontent.com/pologram1/smart-pill-dispenser-esp32-blynk/main/demo/Smart_Pill_Dispenser_Prototype_Demonstration.mp4)**
+**[▶ Play original demonstration](https://pologram1.github.io/smart-pill-dispenser-esp32-blynk/)**
 
-The link opens the actual MP4 file directly instead of GitHub's file preview. Depending on your browser, it may play inline or download for local playback.
-
-[Download via GitHub](https://github.com/pologram1/smart-pill-dispenser-esp32-blynk/raw/refs/heads/main/demo/Smart_Pill_Dispenser_Prototype_Demonstration.mp4)
+Watch the original MP4 in the GitHub Pages video player, with playback and fullscreen controls. [Download the video](https://raw.githubusercontent.com/pologram1/smart-pill-dispenser-esp32-blynk/main/demo/Smart_Pill_Dispenser_Prototype_Demonstration.mp4) if preferred.
 
 The original **17-second, 3.6 MB** video shows the assembled ESP32-based dispenser with an illuminated LCD and status indicators.
 
