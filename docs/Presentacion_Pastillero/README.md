@@ -1,7 +1,11 @@
 # Presentación del Pastillero
 
-Carpeta destinada a la presentación final del proyecto **Smart Pill Dispenser with Scheduled Reminders**.
+## Versión final seleccionada
 
-**Archivo de presentación:** `Presentacion_Pastillero.pdf` (pendiente de subir).
+**Smart Pill Dispenser with Scheduled Reminders Presentation-3.pdf** es la presentación más reciente que se debe publicar en este repositorio (17 diapositivas).
 
-La presentación consta de 17 diapositivas e incluye objetivos, materiales, conexiones, diseño CAD, circuito, diagrama de flujo, prototipo, costos, conclusiones, trabajo futuro y referencias.
+Nombre de destino recomendado: `Presentacion_Pastillero.pdf`.
+
+**Estado:** pendiente de subir el archivo PDF a esta carpeta. La versión anterior no debe usarse como presentación final.
+
+Incluye el esquemático de hardware y las conexiones en la diapositiva 5, además de diseño CAD, circuito, demostración física, costos, conclusiones y referencias.
