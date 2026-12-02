@@ -1,6 +1,6 @@
 # Presentación del Pastillero — Versión 7
 
-**[📄 Ver y descargar la presentación (PDF, 17 diapositivas)](https://drive.google.com/file/d/1_aoUOF3AL-NG5ecM_-qXZ-TnjgswZuOp/view?usp=drivesdk)**
+**[📄 Ver y descargar la presentación ](https://drive.google.com/file/d/1_aoUOF3AL-NG5ecM_-qXZ-TnjgswZuOp/view?usp=drivesdk)**
 
 Archivo: **Smart Pill Dispenser with Scheduled Reminders Presentation-7.pdf**
 
