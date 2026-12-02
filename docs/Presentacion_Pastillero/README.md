@@ -1,13 +1,7 @@
-# Presentación del Pastillero — Versión 7
+# Pastillero — Current Presentation
 
-**[📄 Ver y descargar la presentación ](https://drive.google.com/file/d/1_aoUOF3AL-NG5ecM_-qXZ-TnjgswZuOp/view?usp=drivesdk)**
+**[View or download the current presentation (PDF)](https://drive.google.com/file/d/1D3vPqXKTdvxUSYHvdrih6xZk8GjMTiNT/view?usp=drivesdk)**
 
-Archivo: **Smart Pill Dispenser with Scheduled Reminders Presentation-7.pdf**
+**Current file:** Smart Pill Dispenser with Scheduled Reminders Presentation-8.pdf (17 slides).
 
-Este enlace abre el **PDF real** en Google Drive. Si cuentas con acceso, puedes visualizarlo o descargarlo desde allí.
-
-> Nota: El documento PDF está alojado en Google Drive, no almacenado como archivo binario en este repositorio. Puede requerir iniciar sesión o permisos de acceso de Drive.
-
-**Versión vigente: Presentation-7**. Reemplaza las versiones 1–6.
-
-Contenido: objetivos, materiales, esquema y conexiones de hardware, diseño CAD, simulación Tinkercad, diagrama de flujo, demostración, costos, conclusiones y referencias.
+The PDF is hosted in Google Drive. Access may require permission from the owner. This link replaces the previous presentation link.
