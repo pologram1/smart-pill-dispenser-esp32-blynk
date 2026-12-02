@@ -1,11 +1,13 @@
 # Presentación del Pastillero
 
-## Versión final seleccionada
+## Versión vigente: Presentation-5
 
-**Smart Pill Dispenser with Scheduled Reminders Presentation-3.pdf** es la presentación más reciente que se debe publicar en este repositorio (17 diapositivas).
+La presentación seleccionada como **versión actual** es **Smart Pill Dispenser with Scheduled Reminders Presentation-5.pdf** (17 diapositivas).
 
-Nombre de destino recomendado: `Presentacion_Pastillero.pdf`.
+**Archivo que debe publicarse aquí:** `Presentacion_Pastillero.pdf`.
 
-**Estado:** pendiente de subir el archivo PDF a esta carpeta. La versión anterior no debe usarse como presentación final.
+**Estado de publicación:** el PDF binario todavía no se ha cargado a GitHub; este README únicamente identifica la versión correcta. No se debe considerar Presentation-3 como la presentación vigente.
 
-Incluye el esquemático de hardware y las conexiones en la diapositiva 5, además de diseño CAD, circuito, demostración física, costos, conclusiones y referencias.
+Esta versión incluye el esquema eléctrico ESP32 de la diapositiva 5 y, en las referencias, el enlace al repositorio de GitHub.
+
+Para publicar la presentación, usa **Add file → Upload files** dentro de esta carpeta y sube la versión 5 con el nombre `Presentacion_Pastillero.pdf`.
