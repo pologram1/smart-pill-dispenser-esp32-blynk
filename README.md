@@ -24,9 +24,10 @@ The recording shows the assembled dispenser moving from standby to preparation, 
 
 ## Final documents
 
-The finished submission PDFs are available directly in the `docs/` folder:
+The current final report is available as a directly linked PDF. The technical datasheet remains in `docs/`:
 
-- **[Final IEEE Report (PDF)](docs/PastilleroReport.pdf)** — 11 pages, including the four-page technical report, vertically stacked figures, and appendices.
+- **[📄 View / Download Current Final IEEE Report (PDF — Version 7)](https://drive.google.com/file/d/1gbIqBHiTNGffaIbop0Mm-R8-ndDekwGk/view?usp=drivesdk)** — 11 pages, technical report with annexes and complete ESP32/Blynk firmware listing. Hosted on Google Drive; link access may require the owner's sharing permission.
+- [Previous report stored in GitHub](docs/PastilleroReport.pdf) — superseded; **not the current report**.
 - **[Final Technical Datasheet (PDF)](docs/Smart_Pill_Dispenser_Final_Datasheet_With_Costs.pdf)** — 2 pages, including the component-cost table.
 
 Additional engineering information: [ESP32 wiring](docs/HARDWARE.md) · [Blynk setup](docs/BLYNK_SETUP.md) · [Testing and validation](docs/TESTING.md).
